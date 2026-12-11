@@ -1,0 +1,29 @@
+NAME                              STATUS   ROLES    AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION             CONTAINER-RUNTIME
+aks-default-10266837-vmss000000   Ready    <none>   37m   v1.36.6   <IP>    <none>        Ubuntu 24.04.5 LTS   6.8.0-1074-azure (amd64)   containerd://2.3.7-6
+
+NAME                                    READY   STATUS    RESTARTS   AGE     IP            NODE                              NOMINATED NODE   READINESS GATES
+pod/billing-5d86f965c7-c48x6            2/2     Running   0          88s     <IP>   aks-default-10266837-vmss000000   <none>           <none>
+pod/billing-consumer-58dc7b8445-llzld   1/1     Running   0          88s     <IP>   aks-default-10266837-vmss000000   <none>           <none>
+pod/clickhouse-56fb75878c-2fvg6         1/1     Running   0          5m18s   <IP>   aks-default-10266837-vmss000000   <none>           <none>
+pod/grafana-78495d6778-fm6rh            1/1     Running   0          5m17s   <IP>   aks-default-10266837-vmss000000   <none>           <none>
+pod/keycloak-688ff7cc45-wwsl2           1/1     Running   0          5m17s   <IP>   aks-default-10266837-vmss000000   <none>           <none>
+pod/marketplace-cf98c8b88-thkbg         2/2     Running   0          88s     <IP>   aks-default-10266837-vmss000000   <none>           <none>
+pod/mcp-849867698-sxrsr                 1/1     Running   0          5m18s   <IP>   aks-default-10266837-vmss000000   <none>           <none>
+pod/payment-mock-9cb4b68bd-nf5xg        1/1     Running   0          5m17s   <IP>   aks-default-10266837-vmss000000   <none>           <none>
+pod/prometheus-959997ff9-gmhqm          1/1     Running   0          5m18s   <IP>   aks-default-10266837-vmss000000   <none>           <none>
+pod/rabbitmq-5775c45c4-fwllt            1/1     Running   0          5m18s   <IP>   aks-default-10266837-vmss000000   <none>           <none>
+
+NAME                   TYPE           CLUSTER-IP     EXTERNAL-IP      PORT(S)                        AGE     SELECTOR
+service/billing        LoadBalancer   <IP>   <IP>     80:30700/TCP                   5m18s   app=billing
+service/clickhouse     ClusterIP      <IP>    <none>           8123/TCP                       5m18s   app=clickhouse
+service/grafana        LoadBalancer   <IP>    <IP>     80:31417/TCP                   5m18s   app=grafana
+service/keycloak       LoadBalancer   <IP>    <IP>   8080:32644/TCP                 5m18s   app=keycloak
+service/kubernetes     ClusterIP      <IP>       <none>           443/TCP                        39m     <none>
+service/marketplace    LoadBalancer   <IP>      <IP>    80:31642/TCP                   5m18s   app=marketplace
+service/mcp            LoadBalancer   <IP>   <IP>    8090:30538/TCP                 5m18s   app=mcp
+service/payment-mock   ClusterIP      <IP>    <none>           8070/TCP                       5m18s   app=payment-mock
+service/prometheus     ClusterIP      <IP>    <none>           9090/TCP                       5m18s   app=prometheus
+service/rabbitmq       ClusterIP      <IP>    <none>           5672/TCP,15672/TCP,15692/TCP   5m18s   app=rabbitmq
+
+NAME	NAMESPACE	REVISION	UPDATED                              	STATUS  	CHART    	APP VERSION
+pbm 	default  	2       	2026-12-12 00:08:41.7816795 +0700 +07	deployed	pbm-0.1.0	0.1.0      

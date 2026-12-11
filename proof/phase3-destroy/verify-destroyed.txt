@@ -1,0 +1,9 @@
+ok   resource group rg-php-billing-marketplace does not exist
+ok   no AKS for php-billing-marketplace
+ok   no MySQL Flexible Server for php-billing-marketplace
+ok   no Azure Cache for Redis for php-billing-marketplace
+ok   no Container Registry for php-billing-marketplace
+ok   no Public IP for php-billing-marketplace
+ok   no Load Balancer for php-billing-marketplace
+ok   no Managed disk for php-billing-marketplace
+ok   no resource tagged Project=php-billing-marketplace

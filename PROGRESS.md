@@ -1,6 +1,6 @@
 # PROGRESS
 
-Started: 2026-12-11. Cloud window start: not started.
+Started: 2026-12-11. Cloud window start: 2026-12-11T16:28:09Z (deploy.sh start; Azure southeastasia).
 
 ## Baseline (before build, 2026-12-11)
 - Free space on C: 43.3 GB (43335 MB free of 242954 MB)
@@ -37,12 +37,14 @@ Started: 2026-12-11. Cloud window start: not started.
 - [x] `scripts/test-all.sh` green (7 layers), CI green on `main`
 
 ## Phase 2: Cloud (Azure)
-- [ ] `screenshots/01-cloud-booking.png`, `02-cloud-grafana.png`
-- [ ] `logs/cloud-flow.txt`, `resources.txt`
+- [x] `screenshots/01-cloud-booking.png`, `02-cloud-grafana.png` (plus login, invoices, MCP, pods, resources)
+- [x] `logs/cloud-flow.txt`, `resources.txt`
+- Deploy notes: first apply failed on the MySQL password policy (fixed in Terraform, re-applied; nothing else changed); secret keys from `terraform output -json` carried a CR on Windows (fixed). Redis creation 25 min.
 
 ## Phase 3: Destroy
-- [ ] `destroy.sh` scales to 0, deletes LoadBalancer services, empties ACR, deletes the resource group
-- [ ] `verify-destroyed.sh`: no AKS, MySQL, Redis or ACR
+- [x] `destroy.sh` scales to 0, deletes LoadBalancer services, empties ACR, deletes the resource group (37 resources destroyed, 17:23:32Z)
+- [x] `verify-destroyed.sh`: no AKS, MySQL, Redis or ACR (exit 0)
 
 ## Phase 4: Write-up
-- [ ] `docs/PORTFOLIO.md`, README final
+- [x] `docs/PORTFOLIO.md`, README final
+- Cloud window: 16:28:09Z to 17:23:32Z (about 55 min). Estimated cost under 1 USD.

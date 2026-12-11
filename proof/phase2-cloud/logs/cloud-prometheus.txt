@@ -1,0 +1,7 @@
+# Prometheus on AKS
+> max_over_time(sum(rabbitmq_queue_messages_ready{queue="billing.booking-created"})[10m:5s])
+[{"metric":{},"value":"15"}]
+> sum by (status) (app_http_requests_total)
+[{"metric":{"status":"404"},"value":"3"},{"metric":{"status":"200"},"value":"36"},{"metric":{"status":"201"},"value":"31"},{"metric":{"status":"500"},"value":"9"},{"metric":{"status":"302"},"value":"1"}]
+> billing_invoices
+[{"metric":{"__name__":"billing_invoices","instance":"billing:80","job":"billing","status":"paid"},"value":"1"},{"metric":{"__name__":"billing_invoices","instance":"billing:80","job":"billing","status":"open"},"value":"30"}]

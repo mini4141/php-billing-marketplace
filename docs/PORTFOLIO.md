@@ -56,7 +56,13 @@ On Azure the same Helm chart runs on **AKS**; MySQL becomes **Azure Database for
 
 ![Grafana: queue depth and error rate](../proof/phase1-local/screenshots/04-grafana.png)
 
-CLOUD_SCREENSHOTS
+On AKS, the same flow through public load balancers ([cloud-flow.txt](../proof/phase2-cloud/logs/cloud-flow.txt)):
+
+![AKS: booking to paid invoice to report](../proof/phase2-cloud/screenshots/01-cloud-booking.png)
+
+![AKS: Grafana with a queue backlog while the consumer is scaled to zero](../proof/phase2-cloud/screenshots/02-cloud-grafana.png)
+
+![AKS: Keycloak sign-in on its load balancer](../proof/phase2-cloud/screenshots/03-cloud-login.png)
 
 ## What was hard
 
@@ -67,11 +73,13 @@ CLOUD_SCREENSHOTS
 - **Composer's advisory check** blocked older predis and php-jwt majors; the project uses the current majors instead of overriding the check.
 - **A RabbitMQ start-up race** (Erlang cookie read on a fresh volume) appeared once locally; a fixed hostname, a named volume and one retry in `dev-up.sh` removed it.
 
-CLOUD_HARD
+- **Cloud details that only show up on deploy.** Azure MySQL refused a generated password without digits (the generator now forces three character classes). Azure Cache for Redis Basic took 25 minutes to create, longer than everything else together. The login redirect needs Keycloak's public address, which exists only after its LoadBalancer service gets an IP, so `deploy.sh` installs the chart, reads the IP, then upgrades the release with it.
+- **Consistent credentials.** Terraform generates every secret into Key Vault; `deploy.sh` builds one Kubernetes Secret from it; the Keycloak realm file takes its client secret and user passwords from `${ENV}` placeholders. Nothing secret is committed, and local runs use the dev values in `.env.example`.
+- **Probes can break what they probe.** A RabbitMQ readiness probe using its Erlang CLI ran as root before the broker started and created a root-owned cookie file, so the broker could not start on kind. The probes now use the broker's HTTP metrics endpoint.
 
 ## Cost
 
-CLOUD_COST
+Cloud window 16:28Z to 17:23Z on 2026-12-11 (about 55 minutes from the first `terraform apply` to the end of destroy), Azure southeastasia: one AKS node (Standard_FX2ms_v2, free control plane), MySQL Flexible Server B1ms, Azure Cache for Redis Basic C0, ACR Basic, Key Vault, six load-balancer IPs. Estimated **under 1 USD** in total. `scripts/destroy.sh` removed 37 Terraform resources and the resource group; [verify-destroyed.txt](../proof/phase3-destroy/verify-destroyed.txt) shows nothing billable left.
 
 ## How to reproduce
 

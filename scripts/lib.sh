@@ -5,7 +5,11 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export ROOT
 cd "$ROOT"
 [ -f .env ] || cp .env.example .env
-set -a; source "$ROOT/.env"; set +a
+# .env fills only what the caller has not set (the cloud run exports its own credentials)
+while IFS='=' read -r k v; do
+  case "$k" in ''|\#*) continue ;; esac
+  [ -n "${!k+x}" ] || export "$k=$v"
+done < <(tr -d '\r' <"$ROOT/.env")
 # Endpoints (local defaults; the cloud run overrides them from .local/cloud-url.txt)
 KC_URL="${KC_URL:-http://localhost:8080}"
 API_URL="${API_URL:-http://localhost:8000}"

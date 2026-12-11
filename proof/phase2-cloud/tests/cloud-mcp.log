@@ -1,0 +1,11 @@
+> initialize
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"billing-marketplace-mcp","version":"0.1.0"},"instructions":"Tools for the rental marketplace: search bookings and read today's paid revenue."}}
+> notifications/initialized (HTTP 202)
+> tools/list
+{"name":"search_bookings","description":"Find recent marketplace bookings by guest name and/or city. Returns up to 20 bookings, newest first."}
+{"name":"revenue_today","description":"Paid revenue for today (UTC) from the ClickHouse payments table."}
+> tools/call search_bookings {"guest":"partner"}
+{"isError":false,"count":1,"first":{"id":1,"listing_id":1,"title":"Harbour loft with balcony","city":"Lisbon","guest":"partner","from":"2027-05-17","to":"2027-05-20","amount":37500,"status":"confirmed"}}
+> tools/call revenue_today {}
+{"content":[{"type":"text","text":"{\"day\":\"2026-12-11\",\"payments\":1,\"revenue_eur\":375,\"currency\":\"EUR\"}"}],"structuredContent":{"day":"2026-12-11","payments":1,"revenue_eur":375,"currency":"EUR"},"isError":false}
+mcp ok

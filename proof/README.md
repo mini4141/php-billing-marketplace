@@ -33,8 +33,22 @@ Every artifact is produced by `scripts/capture-proof.sh` (phase1, ci, phase2) or
 
 ## Phase 2: cloud (Azure, AKS)
 
-_Filled in after the cloud run._
+AKS (1 node Standard_FX2ms_v2), Azure Database for MySQL Flexible Server (Burstable B1ms, TLS), Azure Cache for Redis (Basic C0, TLS only), ACR, Key Vault; RabbitMQ, ClickHouse, Keycloak, Prometheus and Grafana as pods. Region southeastasia.
+
+| Artifact | What it proves |
+|---|---|
+| `phase2-cloud/screenshots/01-cloud-booking.png`, `logs/cloud-flow.txt` | The headline flow on AKS through public endpoints: Keycloak token, Redis cache miss then hit, booking, RabbitMQ consumer invoice, wrong signature refused, signed webhook paid, ClickHouse report |
+| `phase2-cloud/screenshots/02-cloud-grafana.png`, `logs/cloud-prometheus.txt` | Grafana on AKS: queue backlog of 15 while the consumer was scaled to 0, drained after scale-up; API 5xx share |
+| `phase2-cloud/screenshots/03-cloud-login.png` | Browser sign-in on the Keycloak load balancer, callback on the API load balancer, token verified |
+| `phase2-cloud/screenshots/04-cloud-invoices.png` | Yii2 invoice page on AKS (Azure MySQL) |
+| `phase2-cloud/screenshots/05-cloud-mcp.png`, `logs/cloud-mcp.txt` | MCP tools on AKS |
+| `phase2-cloud/logs/cloud-errors.txt` | Error event on AKS, its JSON log line from `kubectl logs`, and the pod's DB and Redis settings (Azure hosts, TLS) |
+| `phase2-cloud/screenshots/06-cloud-pods.png`, `logs/cloud-pods.txt` | Nodes, pods, LoadBalancer services, Helm release |
+| `phase2-cloud/screenshots/07-cloud-resources.png`, `resources.txt` | Azure resources with SKUs (redacted) |
+| `phase2-cloud/tests/` | Cloud end-to-end and MCP runs (both exit 0) |
 
 ## Phase 3: destroy
 
-_Filled in after destroy._
+| Artifact | What it proves |
+|---|---|
+| `phase3-destroy/verify-destroyed.txt` | Resource group gone; no AKS, MySQL, Redis, ACR, public IP, load balancer or disk left for the project (`scripts/verify-destroyed.sh` exit 0) |

@@ -18,3 +18,7 @@ One line each: date, decision, reason.
 - 2026-12-11 Screenshots are rendered with headless Google Chrome through `playwright-core` (installed under gitignored `.local/pw`), as in earlier projects: reproducible, no browser download.
 - 2026-12-11 RabbitMQ health checks use the Prometheus plugin endpoint (`:15692/metrics`), not `rabbitmq-diagnostics`: the CLI runs as root and, if it runs before the broker starts, creates a root-owned `.erlang.cookie` the broker cannot read (seen once in Compose, every time on kind).
 - 2026-12-11 kind loads only this project's four images; the node pulls the pinned upstream images itself. `kind load` cannot import pulled multi-platform images from Docker 29's containerd image store.
+- 2026-12-11 Terraform passwords use `min_upper`/`min_lower`/`min_numeric`: Azure MySQL refused a generated password without digits (three character classes required).
+- 2026-12-11 MySQL Flexible Server 8.0.21 Burstable B1ms (accepted first time in southeastasia); locally MySQL 8.4. Azure Cache for Redis Basic C0 was still creatable (took 25 min). AKS node `Standard_FX2ms_v2`, as in earlier projects for this subscription.
+- 2026-12-11 `scripts/lib.sh` fills from `.env` only the variables the caller has not set, so the cloud run's credentials (read from the Kubernetes Secret) are not overwritten by local dev values.
+- 2026-12-11 Cloud capture waits until the consumer pod is deleted before creating the backlog: a terminating pod keeps consuming during its grace period.

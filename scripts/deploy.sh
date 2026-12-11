@@ -28,7 +28,7 @@ for app in marketplace billing mcp payment-mock; do docker push -q "$LOGIN/pbm/$
 # 3. cluster credentials; the app secret is read back from Key Vault
 az aks get-credentials --subscription "$SUB" -g "$RG" -n "$AKS" --file "$(winpath "$KUBECONFIG")" --overwrite-existing >/dev/null
 args=()
-for k in $(tf output -json secret_keys | jq -r '.[]'); do
+for k in $(tf output -json secret_keys | jq -r '.[]' | tr -d '\r'); do
   v="$(az keyvault secret show --subscription "$SUB" --vault-name "$KV" --name "$(echo "$k" | tr 'A-Z_' 'a-z-')" --query value -o tsv | tr -d '\r')"
   args+=(--from-literal="$k=$v")
 done

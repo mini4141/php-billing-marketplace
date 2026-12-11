@@ -1,0 +1,52 @@
+Name                         Location
+---------------------------  -------------
+aks-php-billing-marketplace  southeastasia
+kv-pbm-vq9tg                 southeastasia
+acrpbmvq9tg                  southeastasia
+redis-pbm-vq9tg              southeastasia
+mysql-pbm-vq9tg              southeastasia
+
+name: mysql-pbm-vq9tg
+sku: Standard_B1ms
+state: Ready
+storageGb: 20
+tier: Burstable
+version: 8.0.21
+capacity: 0
+minTls: '1.2'
+name: redis-pbm-vq9tg
+sku: Basic
+state: Succeeded
+tlsOnly: true
+name: aks-php-billing-marketplace
+nodes: 1
+state: Running
+version: '1.36'
+vmSize: Standard_FX2ms_v2
+
+acr_admin_username = "acrpbmvq9tg"
+acr_login_server = "acrpbmvq9tg.azurecr.io"
+acr_name = "acrpbmvq9tg"
+aks_name = "aks-php-billing-marketplace"
+key_vault = "kv-pbm-vq9tg"
+mysql_host = "mysql-pbm-vq9tg.mysql.database.azure.com"
+redis_host = "redis-pbm-vq9tg.redis.cache.windows.net"
+resource_group = "rg-php-billing-marketplace"
+secret_keys = [
+  "DB_HOST",
+  "DB_USER",
+  "DB_PASSWORD",
+  "DB_SSL",
+  "REDIS_URL",
+  "RABBITMQ_USER",
+  "RABBITMQ_PASSWORD",
+  "CLICKHOUSE_USER",
+  "CLICKHOUSE_PASSWORD",
+  "WEBHOOK_SECRET",
+  "APP_SECRET",
+  "KEYCLOAK_ADMIN_PASSWORD",
+  "MCP_CLIENT_SECRET",
+  "DEMO_PARTNER_PASSWORD",
+  "DEMO_ADMIN_PASSWORD",
+  "GRAFANA_ADMIN_PASSWORD",
+]

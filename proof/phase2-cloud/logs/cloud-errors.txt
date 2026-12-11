@@ -1,0 +1,6 @@
+{"error":"internal error","event_id":"b0b16a4211ed290b23fde9f38515f21c"}
+{"event_id":"b0b16a4211ed290b23fde9f38515f21c","level":"error","exception":"RuntimeException","message":"deliberate failure from /debug/error"}
+# JSON log line on AKS (kubectl logs)
+{"message":"unhandled exception","level_name":"ERROR","event_id":"b0b16a4211ed290b23fde9f38515f21c"}
+# managed services in use (Azure MySQL over TLS, Azure Cache for Redis over TLS)
+DB_HOST=<server>.mysql.database.azure.com DB_SSL=true REDIS=tls://<cache>.redis.cache.windows.net:6380

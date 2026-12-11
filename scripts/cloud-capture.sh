@@ -44,7 +44,7 @@ cp "$P/logs/cloud-flow.txt" "$P/tests/cloud-e2e.log"; cp "$P/logs/cloud-mcp.txt"
 
 # Grafana under load: backlog with the consumer scaled to 0, then drained
 export TOKEN
-stop() { kubectl scale deploy/billing-consumer --replicas=0 >/dev/null; }
+stop() { kubectl scale deploy/billing-consumer --replicas=0 >/dev/null; kubectl wait --for=delete pod -l app=billing-consumer --timeout=120s >/dev/null 2>&1 || true; }
 start() { kubectl scale deploy/billing-consumer --replicas=1 >/dev/null; }
 TOKEN="$(token partner "$DEMO_PARTNER_PASSWORD")"
 stop

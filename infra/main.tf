@@ -8,9 +8,12 @@ resource "random_string" "sfx" {
 
 # Every credential is generated here and kept in Key Vault; scripts/deploy.sh turns them into one Kubernetes Secret.
 resource "random_password" "p" {
-  for_each = toset(["mysql", "rabbitmq", "clickhouse", "webhook", "app", "keycloak-admin", "mcp-client", "demo-partner", "demo-admin", "grafana"])
-  length   = 24
-  special  = false # used inside URLs (amqp://user:pass@...)
+  for_each    = toset(["mysql", "rabbitmq", "clickhouse", "webhook", "app", "keycloak-admin", "mcp-client", "demo-partner", "demo-admin", "grafana"])
+  length      = 24
+  special     = false # used inside URLs (amqp://user:pass@...)
+  min_upper   = 2     # Azure MySQL wants three character classes
+  min_lower   = 2
+  min_numeric = 2
 }
 
 locals {
