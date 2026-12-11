@@ -1,0 +1,35 @@
+# POST /bookings (listing 1, 2027-05-02 to 2027-05-05)
+{
+  "id": 4,
+  "listing_id": 1,
+  "guest": "partner",
+  "from": "2027-05-02",
+  "to": "2027-05-05",
+  "amount": 37500,
+  "currency": "EUR",
+  "status": "confirmed",
+  "event_id": "1c44429b76ecfb9ba7232666ff309bb5"
+}
+
+# marketplace log: event published
+{"message":"booking.created published","context":{"booking_id":4,"event_id":"1c44429b76ecfb9ba7232666ff309bb5","amount":37500},"level":200,"level_name":"INFO","channel":"booking","datetime":"2026-12-11T16:00:22.348139+00:00","extra":{}}
+
+# RabbitMQ queue billing.booking-created (management API)
+{"queue":"billing.booking-created","consumers":1,"messages_ready":0,"messages_unacked":null,"published":4,"delivered":4,"acked":4}
+
+# billing: invoice for booking 4 (created by the RabbitMQ consumer)
+{
+  "id": 4,
+  "booking_id": 4,
+  "listing_id": 1,
+  "guest": "partner",
+  "amount": 37500,
+  "currency": "EUR",
+  "status": "open",
+  "payment_id": null,
+  "created_at": "2026-12-11 16:00:22",
+  "paid_at": null
+}
+
+# billing consumer log
+{"ts":"2026-12-11T16:00:22+00:00","level":"info","service":"billing","category":"app\\billing","message":"invoice created from booking.created","invoice_id":4,"booking_id":4,"amount":37500,"event_id":"1c44429b76ecfb9ba7232666ff309bb5"}

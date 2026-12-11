@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="/app/phpunit.dist.xml" tests="3" assertions="8" errors="0" failures="0" skipped="0" time="0.660928">
+    <testsuite name="Project Test Suite" tests="3" assertions="8" errors="0" failures="0" skipped="0" time="0.660928">
+      <testsuite name="App\Tests\Integration\BookingFlowTest" file="/app/tests/Integration/BookingFlowTest.php" tests="2" assertions="7" errors="0" failures="0" skipped="0" time="0.660274">
+        <testcase name="testAvailabilityIsServedFromRedisOnTheSecondCall" file="/app/tests/Integration/BookingFlowTest.php" line="16" class="App\Tests\Integration\BookingFlowTest" classname="App.Tests.Integration.BookingFlowTest" assertions="2" time="0.568909"/>
+        <testcase name="testBookingIsStoredAndPublishedToRabbitMq" file="/app/tests/Integration/BookingFlowTest.php" line="27" class="App\Tests\Integration\BookingFlowTest" classname="App.Tests.Integration.BookingFlowTest" assertions="5" time="0.091365"/>
+      </testsuite>
+      <testsuite name="App\Tests\Unit\PricingTest" file="/app/tests/Unit/PricingTest.php" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.000654">
+        <testcase name="testTotalIsNightlyPriceTimesNights" file="/app/tests/Unit/PricingTest.php" line="10" class="App\Tests\Unit\PricingTest" classname="App.Tests.Unit.PricingTest" assertions="1" time="0.000654"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,348 @@
+ Image pbm/billing:dev Building 
+ Image pbm/payment-mock:dev Building 
+ Image pbm/marketplace:dev Building 
+ Image pbm/mcp:dev Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.44kB done
+#1 DONE 0.0s
+
+#2 [billing-migrate internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.09kB 0.0s done
+#2 DONE 0.0s
+
+#3 [mcp internal] load build definition from Dockerfile
+#3 transferring dockerfile: 793B 0.0s done
+#3 DONE 0.0s
+
+#4 [marketplace-init internal] load build definition from Dockerfile
+#4 transferring dockerfile: 1.18kB 0.0s done
+#4 DONE 0.1s
+
+#5 [payment-mock internal] load build definition from Dockerfile
+#5 transferring dockerfile: 258B done
+#5 DONE 0.1s
+
+#6 [marketplace-init internal] load metadata for docker.io/library/composer:2.8
+#6 DONE 1.1s
+
+#7 [billing-migrate internal] load metadata for docker.io/library/php:8.3-fpm-alpine3.22
+#7 DONE 1.1s
+
+#8 [mcp internal] load metadata for docker.io/library/php:8.3-cli-alpine3.22
+#8 DONE 1.1s
+
+#9 [billing-migrate internal] load .dockerignore
+#9 transferring context: 143B done
+#9 DONE 0.0s
+
+#10 [billing-migrate internal] load build context
+#10 DONE 0.0s
+
+#11 [marketplace-init internal] load build context
+#11 DONE 0.0s
+
+#12 [mcp internal] load build context
+#12 DONE 0.0s
+
+#13 [payment-mock internal] load build context
+#13 transferring context: 116B done
+#13 DONE 0.0s
+
+#14 [mcp 1/3] FROM docker.io/library/php:8.3-cli-alpine3.22@sha256:2f2e706ad96f295e2bc2b36dcc88e7413b7270fcd2b1532f3cfb4b6ebeca74ca
+#14 resolve docker.io/library/php:8.3-cli-alpine3.22@sha256:2f2e706ad96f295e2bc2b36dcc88e7413b7270fcd2b1532f3cfb4b6ebeca74ca 0.1s done
+#14 DONE 0.1s
+
+#15 [payment-mock 2/3] WORKDIR /app
+#15 CACHED
+
+#16 [payment-mock 3/3] COPY deploy/payment-mock/index.php ./
+#16 CACHED
+
+#17 [mcp composer 1/1] FROM docker.io/library/composer:2.8@sha256:5248900ab8b5f7f880c2d62180e40960cd87f60149ec9a1abfd62ac72a02577c
+#17 resolve docker.io/library/composer:2.8@sha256:5248900ab8b5f7f880c2d62180e40960cd87f60149ec9a1abfd62ac72a02577c
+#17 resolve docker.io/library/composer:2.8@sha256:5248900ab8b5f7f880c2d62180e40960cd87f60149ec9a1abfd62ac72a02577c 0.1s done
+#17 DONE 0.1s
+
+#18 [billing-migrate runtime  1/10] FROM docker.io/library/php:8.3-fpm-alpine3.22@sha256:16a99e339106bd7bace351e39e488d610edc18e60a977bcf595a432ab37e7fe2
+#18 resolve docker.io/library/php:8.3-fpm-alpine3.22@sha256:16a99e339106bd7bace351e39e488d610edc18e60a977bcf595a432ab37e7fe2 0.1s done
+#18 DONE 0.1s
+
+#11 [marketplace-init internal] load build context
+#11 transferring context: 3.56kB 0.0s done
+#11 DONE 0.1s
+
+#12 [mcp internal] load build context
+#12 transferring context: 77.06kB 0.1s done
+#12 DONE 0.1s
+
+#10 [billing-migrate internal] load build context
+#10 transferring context: 122.21kB 0.1s done
+#10 DONE 0.1s
+
+#19 [payment-mock] exporting to image
+#19 exporting layers 0.0s done
+#19 exporting manifest sha256:af2b383bbc08b37ed023ded419f0c123aecc2f40676ba45f94d7f1b79e91d830 done
+#19 exporting config sha256:be6fa0345709f40ee0ed65b8617892943982bbab5d14f11b3116e755ec250124 0.0s done
+#19 exporting attestation manifest sha256:c9c854aa7663d9d38827b1628f0337f70a10d2683e08358f603e26b48ddd4593
+#19 ...
+
+#20 [marketplace-init runtime  9/10] COPY marketplace/ ./
+#20 CACHED
+
+#21 [marketplace-init runtime  4/10] COPY docker/php/zz-app.ini /usr/local/etc/php/conf.d/zz-app.ini
+#21 CACHED
+
+#22 [marketplace-init runtime  6/10] WORKDIR /app
+#22 CACHED
+
+#23 [marketplace-init runtime  3/10] COPY docker/php/zz-app.conf /usr/local/etc/php-fpm.d/zz-app.conf
+#23 CACHED
+
+#24 [marketplace-init runtime  8/10] RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --no-progress
+#24 CACHED
+
+#25 [marketplace-init runtime  5/10] COPY --from=composer /usr/bin/composer /usr/bin/composer
+#25 CACHED
+
+#26 [marketplace-init runtime  7/10] COPY marketplace/composer.json marketplace/composer.lock marketplace/symfony.lock ./
+#26 CACHED
+
+#27 [mcp runtime 4/7] COPY mcp/composer.json mcp/composer.lock ./
+#27 CACHED
+
+#28 [mcp runtime 5/7] RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --no-progress
+#28 CACHED
+
+#29 [mcp runtime 6/7] COPY mcp/ ./
+#29 CACHED
+
+#30 [mcp runtime 3/7] WORKDIR /app
+#30 CACHED
+
+#31 [mcp runtime 2/7] COPY --from=composer /usr/bin/composer /usr/bin/composer
+#31 CACHED
+
+#32 [marketplace-init runtime 10/10] RUN composer dump-autoload --no-dev --classmap-authoritative --no-interaction  && php bin/console cache:warmup  && chown -R www-data:www-data var
+#32 CACHED
+
+#33 [mcp runtime 7/7] RUN composer dump-autoload --no-dev --classmap-authoritative --no-interaction
+#33 CACHED
+
+#34 [billing-migrate runtime  7/10] COPY billing/composer.json billing/composer.lock ./
+#34 CACHED
+
+#35 [billing-migrate runtime  6/10] WORKDIR /app
+#35 CACHED
+
+#36 [billing-migrate runtime  4/10] COPY docker/php/zz-app.ini /usr/local/etc/php/conf.d/zz-app.ini
+#36 CACHED
+
+#37 [billing-migrate runtime  8/10] RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --no-progress
+#37 CACHED
+
+#38 [billing-migrate runtime  3/10] COPY docker/php/zz-app.conf /usr/local/etc/php-fpm.d/zz-app.conf
+#38 CACHED
+
+#39 [billing-migrate runtime  2/10] RUN apk add --no-cache --virtual .build-deps linux-headers  && docker-php-ext-install -j"$(nproc)" pdo_mysql sockets opcache  && apk del .build-deps
+#39 CACHED
+
+#40 [billing-migrate runtime  9/10] COPY billing/ ./
+#40 CACHED
+
+#41 [billing-migrate runtime  5/10] COPY --from=composer /usr/bin/composer /usr/bin/composer
+#41 CACHED
+
+#42 [billing-migrate runtime 10/10] RUN composer dump-autoload --no-dev --optimize --no-interaction  && mkdir -p runtime web/assets && chown -R www-data:www-data runtime web/assets
+#42 CACHED
+
+#19 [payment-mock] exporting to image
+#19 exporting attestation manifest sha256:c9c854aa7663d9d38827b1628f0337f70a10d2683e08358f603e26b48ddd4593 0.1s done
+#19 exporting manifest list sha256:043a4d58a06bf08a14a7a08b1abee6f94fd49ddce7aa5f2c36de2b3be5253ddd
+#19 exporting manifest list sha256:043a4d58a06bf08a14a7a08b1abee6f94fd49ddce7aa5f2c36de2b3be5253ddd 0.1s done
+#19 naming to docker.io/pbm/payment-mock:dev 0.0s done
+#19 unpacking to docker.io/pbm/payment-mock:dev
+#19 unpacking to docker.io/pbm/payment-mock:dev 0.1s done
+#19 DONE 0.5s
+
+#43 [billing-migrate] exporting to image
+#43 exporting layers 0.0s done
+#43 exporting manifest sha256:0ed451b79c06f90718b6a6f9b1e093564c001c848d4350a375e8a4107d522e32 0.0s done
+#43 exporting config sha256:5182d0525f471472182a3d16fabd0af6c9b3cef425f0394f46272c1d23be3569 0.0s done
+#43 exporting attestation manifest sha256:a3c8105954700389cbeb3c7fd320effb47d5396a5890adbb8e3529c3d76dcb06 0.1s done
+#43 exporting manifest list sha256:9e9776b20f3a63a4fa3a8e9ea3669193d008c21996f11dfef2bf7895f857f3c0 0.1s done
+#43 naming to docker.io/pbm/billing:dev 0.1s done
+#43 unpacking to docker.io/pbm/billing:dev 0.2s done
+#43 ...
+
+#44 [mcp] exporting to image
+#44 exporting layers 0.0s done
+#44 exporting manifest sha256:ddb8c394f3d398b95f37c65c1117bf84ccbc40be5a0b18c1b44a50ece85c4fdf 0.0s done
+#44 exporting config sha256:5318715e467374853406dd63033c18ada2e833bdb85fbc49756fe2a1045c4921 0.0s done
+#44 exporting attestation manifest sha256:56be81af68e0c853e1e6844fe13bf119c944fb26f364c5a180708d5860966925 0.1s done
+#44 exporting manifest list sha256:790d0c82918ddee808c109363d6c476b80148f3a40e485b9b742bd21aa861632 0.1s done
+#44 naming to docker.io/pbm/mcp:dev 0.0s done
+#44 unpacking to docker.io/pbm/mcp:dev 0.1s done
+#44 DONE 0.8s
+
+#45 [payment-mock] resolving provenance for metadata file
+#45 DONE 0.0s
+
+#43 [billing-migrate] exporting to image
+#43 DONE 0.9s
+
+#46 [marketplace-init] exporting to image
+#46 exporting layers 0.0s done
+#46 exporting manifest sha256:679adcd008d6f93c09d84a6ec892fd0f9ba402bddf8fdddad2be194087041f82 0.0s done
+#46 exporting config sha256:ee6df4db8853d3aff5490177ffbc0feb78efaa9b582fe9d02c58e9e5d3d5ed21 0.0s done
+#46 exporting attestation manifest sha256:77ab5c69f7dcebe43929fc6afd40da49252d17706059cc8ed552d78113578588 0.1s done
+#46 exporting manifest list sha256:c4a7f86e6e0bd96237d078503d0d7b3a1da204f950ebbf64e79c46e5b267fbd4 0.1s done
+#46 naming to docker.io/pbm/marketplace:dev 0.0s done
+#46 unpacking to docker.io/pbm/marketplace:dev 0.2s done
+#46 DONE 0.9s
+
+#47 [mcp] resolving provenance for metadata file
+#47 DONE 0.1s
+
+#48 [billing-migrate] resolving provenance for metadata file
+#48 DONE 0.1s
+
+#49 [marketplace-init] resolving provenance for metadata file
+#49 DONE 0.0s
+ Image pbm/billing:dev Built 
+ Image pbm/payment-mock:dev Built 
+ Image pbm/mcp:dev Built 
+ Image pbm/marketplace:dev Built 
+ Volume pbm_rabbitmq-data Creating 
+ Network pbm_default Creating 
+ Volume pbm_clickhouse-data Creating 
+ Volume pbm_mysql-data Creating 
+ Volume pbm_clickhouse-data Created 
+ Volume pbm_rabbitmq-data Created 
+ Volume pbm_mysql-data Created 
+ Network pbm_default Created 
+ Container pbm-rabbitmq-1 Creating 
+ Container pbm-mcp-1 Creating 
+ Container pbm-prometheus-1 Creating 
+ Container pbm-clickhouse-1 Creating 
+ Container pbm-keycloak-1 Creating 
+ Container pbm-grafana-1 Creating 
+ Container pbm-redis-1 Creating 
+ Container pbm-mysql-1 Creating 
+ Container pbm-payment-mock-1 Creating 
+ Container pbm-keycloak-1 Created 
+ Container pbm-mcp-1 Created 
+ Container pbm-prometheus-1 Created 
+ Container pbm-grafana-1 Created 
+ Container pbm-payment-mock-1 Created 
+ Container pbm-clickhouse-1 Created 
+ Container pbm-mysql-1 Created 
+ Container pbm-marketplace-init-1 Creating 
+ Container pbm-billing-migrate-1 Creating 
+ Container pbm-rabbitmq-1 Created 
+ Container pbm-redis-1 Created 
+ Container pbm-billing-migrate-1 Created 
+ Container pbm-billing-fpm-1 Creating 
+ Container pbm-billing-consumer-1 Creating 
+ Container pbm-marketplace-init-1 Created 
+ Container pbm-marketplace-fpm-1 Creating 
+ Container pbm-billing-consumer-1 Created 
+ Container pbm-billing-fpm-1 Created 
+ Container pbm-billing-1 Creating 
+ Container pbm-marketplace-fpm-1 Created 
+ Container pbm-marketplace-1 Creating 
+ Container pbm-billing-1 Created 
+ Container pbm-marketplace-1 Created 
+ Container pbm-clickhouse-1 Starting 
+ Container pbm-grafana-1 Starting 
+ Container pbm-keycloak-1 Starting 
+ Container pbm-mcp-1 Starting 
+ Container pbm-mysql-1 Starting 
+ Container pbm-redis-1 Starting 
+ Container pbm-payment-mock-1 Starting 
+ Container pbm-prometheus-1 Starting 
+ Container pbm-rabbitmq-1 Starting 
+ Container pbm-clickhouse-1 Started 
+ Container pbm-clickhouse-1 Waiting 
+ Container pbm-grafana-1 Started 
+ Container pbm-keycloak-1 Started 
+ Container pbm-mcp-1 Started 
+ Container pbm-redis-1 Started 
+ Container pbm-redis-1 Waiting 
+ Container pbm-mysql-1 Started 
+ Container pbm-mysql-1 Waiting 
+ Container pbm-payment-mock-1 Started 
+ Container pbm-prometheus-1 Started 
+ Container pbm-rabbitmq-1 Started 
+ Container pbm-rabbitmq-1 Waiting 
+ Container pbm-redis-1 Healthy 
+ Container pbm-clickhouse-1 Healthy 
+ Container pbm-rabbitmq-1 Healthy 
+ Container pbm-mysql-1 Healthy 
+ Container pbm-billing-migrate-1 Starting 
+ Container pbm-marketplace-init-1 Starting 
+ Container pbm-billing-migrate-1 Started 
+ Container pbm-billing-migrate-1 Waiting 
+ Container pbm-marketplace-init-1 Started 
+ Container pbm-marketplace-init-1 Waiting 
+ Container pbm-billing-migrate-1 Exited 
+ Container pbm-billing-consumer-1 Starting 
+ Container pbm-billing-fpm-1 Starting 
+ Container pbm-marketplace-init-1 Exited 
+ Container pbm-marketplace-fpm-1 Starting 
+ Container pbm-billing-consumer-1 Started 
+ Container pbm-billing-fpm-1 Started 
+ Container pbm-billing-1 Starting 
+ Container pbm-billing-1 Started 
+ Container pbm-marketplace-fpm-1 Started 
+ Container pbm-marketplace-1 Starting 
+ Container pbm-marketplace-1 Started 
+ Container pbm-marketplace-fpm-1 Waiting 
+ Container pbm-billing-migrate-1 Waiting 
+ Container pbm-mysql-1 Waiting 
+ Container pbm-rabbitmq-1 Waiting 
+ Container pbm-marketplace-1 Waiting 
+ Container pbm-payment-mock-1 Waiting 
+ Container pbm-grafana-1 Waiting 
+ Container pbm-keycloak-1 Waiting 
+ Container pbm-mcp-1 Waiting 
+ Container pbm-marketplace-init-1 Waiting 
+ Container pbm-billing-1 Waiting 
+ Container pbm-clickhouse-1 Waiting 
+ Container pbm-prometheus-1 Waiting 
+ Container pbm-billing-fpm-1 Waiting 
+ Container pbm-redis-1 Waiting 
+ Container pbm-billing-consumer-1 Waiting 
+ Container pbm-marketplace-init-1 Exited 
+ Container pbm-billing-migrate-1 Exited 
+ Container pbm-billing-consumer-1 Healthy 
+ Container pbm-marketplace-fpm-1 Healthy 
+ Container pbm-billing-fpm-1 Healthy 
+ Container pbm-grafana-1 Healthy 
+ Container pbm-payment-mock-1 Healthy 
+ Container pbm-mysql-1 Healthy 
+ Container pbm-clickhouse-1 Healthy 
+ Container pbm-mcp-1 Healthy 
+ Container pbm-rabbitmq-1 Healthy 
+ Container pbm-prometheus-1 Healthy 
+ Container pbm-redis-1 Healthy 
+ Container pbm-billing-1 Healthy 
+ Container pbm-marketplace-1 Healthy 
+ Container pbm-keycloak-1 Healthy 
+SERVICE            STATUS
+billing            Up 58 seconds (healthy)
+billing-consumer   Up About a minute
+billing-fpm        Up About a minute
+clickhouse         Up About a minute (healthy)
+grafana            Up About a minute
+keycloak           Up About a minute (healthy)
+marketplace        Up 56 seconds (healthy)
+marketplace-fpm    Up 57 seconds
+mcp                Up About a minute
+mysql              Up About a minute (healthy)
+payment-mock       Up About a minute
+prometheus         Up About a minute
+rabbitmq           Up About a minute (healthy)
+redis              Up About a minute (healthy)
+{"id":1,"listing_id":2,"guest":"seed-guest-2","amount":17800}
+{"id":2,"listing_id":3,"guest":"seed-guest-3","amount":28000}
+{"id":3,"listing_id":4,"guest":"seed-guest-4","amount":22000}

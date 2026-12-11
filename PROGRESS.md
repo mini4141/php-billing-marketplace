@@ -30,11 +30,11 @@ Started: 2026-12-11. Cloud window start: not started.
 - [x] Incident-friendly logging and error tracking (JSON logs everywhere, Sentry-style error events)
 
 ## Phase 1: Local
-- [ ] `tests/`: PHPUnit and integration reports
-- [ ] `logs/`: rabbit flow, webhook signature, cache hit, MCP session
-- [ ] `screenshots/01-login.png`, `02-invoices.png`, `03-report.png`, `04-grafana.png`
-- [ ] kind runs the Helm chart once
-- [ ] `scripts/test-all.sh` green, CI green on `main`
+- [x] `tests/`: PHPUnit and integration reports (JUnit XML for marketplace, billing, MCP)
+- [x] `logs/`: rabbit flow, webhook signature, cache hit, MCP session, error sample, Prometheus queries
+- [x] `screenshots/01-login.png`, `02-invoices.png`, `03-report.png`, `04-grafana.png` (plus 05 to 11)
+- [x] kind runs the Helm chart once (full flow and MCP through port-forwards)
+- [x] `scripts/test-all.sh` green (7 layers), CI green on `main`
 
 ## Phase 2: Cloud (Azure)
 - [ ] `screenshots/01-cloud-booking.png`, `02-cloud-grafana.png`

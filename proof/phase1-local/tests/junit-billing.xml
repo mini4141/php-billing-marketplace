@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="/app/phpunit.xml.dist" tests="2" assertions="10" errors="0" failures="0" skipped="0" time="0.180940">
+    <testsuite name="unit" tests="1" assertions="3" errors="0" failures="0" skipped="0" time="0.014988">
+      <testsuite name="app\tests\unit\WebhookSignatureTest" file="/app/tests/unit/WebhookSignatureTest.php" tests="1" assertions="3" errors="0" failures="0" skipped="0" time="0.014988">
+        <testcase name="testSignedPayloadVerifiesAndTamperedPayloadIsRefused" file="/app/tests/unit/WebhookSignatureTest.php" line="10" class="app\tests\unit\WebhookSignatureTest" classname="app.tests.unit.WebhookSignatureTest" assertions="3" time="0.014988"/>
+      </testsuite>
+    </testsuite>
+    <testsuite name="integration" tests="1" assertions="7" errors="0" failures="0" skipped="0" time="0.165952">
+      <testsuite name="app\tests\integration\InvoiceFlowTest" file="/app/tests/integration/InvoiceFlowTest.php" tests="1" assertions="7" errors="0" failures="0" skipped="0" time="0.165952">
+        <testcase name="testBookingEventBecomesAPaidInvoiceAndAClickHouseRow" file="/app/tests/integration/InvoiceFlowTest.php" line="19" class="app\tests\integration\InvoiceFlowTest" classname="app.tests.integration.InvoiceFlowTest" assertions="7" time="0.165952"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

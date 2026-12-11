@@ -1,0 +1,15 @@
+ Container pbm-mcp-test-run-180515cc9d8c Creating 
+ Container pbm-mcp-test-run-180515cc9d8c Created 
+PHPUnit 11.5.58 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.31
+Configuration: /app/phpunit.xml.dist
+
+.                                                                   1 / 1 (100%)
+
+Time: 00:00.013, Memory: 8.00 MB
+
+Server (Mcp\Tests\Server)
+ ✔ Initialize and tools list
+
+OK (1 test, 3 assertions)

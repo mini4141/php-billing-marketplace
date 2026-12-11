@@ -1,0 +1,11 @@
+# Prometheus queries behind the Grafana panels
+> max_over_time(sum(rabbitmq_queue_messages_ready{queue="billing.booking-created"})[10m:5s])
+[{"metric":{},"value":"15"}]
+> sum(rabbitmq_queue_messages_ready{queue="billing.booking-created"})
+[{"metric":{},"value":"0"}]
+> sum by (status) (app_http_requests_total)
+[{"metric":{"status":"201"},"value":"19"},{"metric":{"status":"200"},"value":"35"},{"metric":{"status":"500"},"value":"5"},{"metric":{"status":"403"},"value":"1"}]
+> app_bookings_total
+[{"metric":{"__name__":"app_bookings_total","instance":"marketplace:80","job":"marketplace"},"value":"19"}]
+> billing_invoices
+[{"metric":{"__name__":"billing_invoices","instance":"billing:80","job":"billing","status":"open"},"value":"18"},{"metric":{"__name__":"billing_invoices","instance":"billing:80","job":"billing","status":"paid"},"value":"1"}]

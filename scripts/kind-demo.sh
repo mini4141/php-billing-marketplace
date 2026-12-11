@@ -10,15 +10,11 @@ cleanup() { for p in "${PFS[@]:-}"; do [ -n "$p" ] && kill "$p" 2>/dev/null || t
 trap cleanup EXIT
 {
   kind create cluster --name "$CLUSTER" --wait 120s
-  # every image comes from the local Docker cache: our four apps and the pinned upstream images
-  imgs="pbm/marketplace:dev pbm/billing:dev pbm/mcp:dev pbm/payment-mock:dev"
-  for k in nginx mysql redis rabbitmq clickhouse keycloak prometheus grafana; do
-    imgs="$imgs $(sed -n "s/^  $k: //p" charts/pbm/values.yaml)"
-  done
-  for i in $imgs; do docker image inspect "$i" >/dev/null 2>&1 || docker pull -q "$i" >/dev/null; done
-  kind load docker-image --name "$CLUSTER" $imgs
+  # our four images come from the local Docker cache; the node pulls the pinned upstream images itself
+  # (kind cannot import pulled multi-platform images from Docker's containerd image store)
+  for i in pbm/marketplace:dev pbm/billing:dev pbm/mcp:dev pbm/payment-mock:dev; do kind load docker-image --name "$CLUSTER" "$i"; done
   helm_prep
-  helm upgrade --install pbm charts/pbm --set keycloak.publicUrl=http://localhost:18080 --wait --timeout 15m
+  helm upgrade --install pbm charts/pbm --set keycloak.publicUrl=http://localhost:18080 --wait --timeout 25m
   kubectl get pods -o wide
   echo
   fwd() { kubectl port-forward "svc/$1" "$2:$3" >/dev/null 2>&1 & PFS+=($!); }

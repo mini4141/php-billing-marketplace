@@ -20,10 +20,11 @@ spec:
           ports: [{ containerPort: 5672 }, { containerPort: 15672 }, { containerPort: 15692 }]
           volumeMounts:
             - { name: files, mountPath: /etc/rabbitmq/enabled_plugins, subPath: enabled_plugins }
+          # HTTP probe on the Prometheus plugin: an Erlang CLI probe run as root before the broker starts
+          # would create a root-owned .erlang.cookie that the broker then cannot read
           readinessProbe:
-            exec: { command: ["rabbitmq-diagnostics", "-q", "ping"] }
+            httpGet: { path: /metrics, port: 15692 }
             periodSeconds: 10
-            timeoutSeconds: 8
           resources: { requests: { cpu: 50m, memory: 192Mi }, limits: { memory: 512Mi } }
       volumes:
         - { name: files, configMap: { name: pbm-files } }

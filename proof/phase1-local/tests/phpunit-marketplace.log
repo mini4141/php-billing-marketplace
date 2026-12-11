@@ -1,0 +1,19 @@
+ Container pbm-marketplace-test-run-0f33a69df75d Creating 
+ Container pbm-marketplace-test-run-0f33a69df75d Created 
+PHPUnit 12.5.48 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.31
+Configuration: /app/phpunit.dist.xml
+
+...                                                                 3 / 3 (100%)
+
+Time: 00:00.664, Memory: 34.50 MB
+
+Booking Flow (App\Tests\Integration\BookingFlow)
+ ✔ Availability is served from redis on the second call
+ ✔ Booking is stored and published to rabbit mq
+
+Pricing (App\Tests\Unit\Pricing)
+ ✔ Total is nightly price times nights
+
+OK (3 tests, 8 assertions)

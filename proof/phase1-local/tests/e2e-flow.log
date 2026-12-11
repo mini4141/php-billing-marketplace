@@ -1,0 +1,80 @@
+# GET /listings (token for user partner from Keycloak)
+{"id":1,"title":"Harbour loft with balcony","city":"Lisbon","price":12500}
+{"id":2,"title":"Old town studio","city":"Porto","price":8900}
+{"id":3,"title":"Garden cottage","city":"Sintra","price":14000}
+{"id":4,"title":"Beach apartment","city":"Faro","price":11000}
+{"id":5,"title":"Canal view flat","city":"Aveiro","price":9500}
+
+# GET /listings/2/availability twice: X-Cache header and body
+X-Cache: HIT
+{"listing_id":2,"booked":[{"from":"2027-03-09","to":"2027-03-11"}],"cache":"hit"}
+X-Cache: HIT
+{"listing_id":2,"booked":[{"from":"2027-03-09","to":"2027-03-11"}],"cache":"hit"}
+
+# POST /bookings (listing 1, 2027-07-06 to 2027-07-09)
+{
+  "id": 21,
+  "listing_id": 1,
+  "guest": "partner",
+  "from": "2027-07-06",
+  "to": "2027-07-09",
+  "amount": 37500,
+  "currency": "EUR",
+  "status": "confirmed",
+  "event_id": "e9505fc02232dbe1b7068015806c25cb"
+}
+
+# billing: invoice for booking 21 (created by the RabbitMQ consumer)
+{
+  "id": 22,
+  "booking_id": 21,
+  "listing_id": 1,
+  "guest": "partner",
+  "amount": 37500,
+  "currency": "EUR",
+  "status": "open",
+  "payment_id": null,
+  "created_at": "2026-12-11 16:02:26",
+  "paid_at": null
+}
+
+# payment mock -> billing webhook with a WRONG signature (expect 400)
+{
+  "event": {
+    "id": "evt_b22201e8355fc6b48588211b",
+    "type": "payment_intent.succeeded",
+    "payment_intent": "pi_d1e2cc73a80dfad73f2fc666",
+    "amount": 37500
+  },
+  "signature_header": "t=1797004947,v1=c68ee39f9575...",
+  "webhook_status": 400,
+  "webhook_response": {
+    "error": "invalid signature"
+  }
+}
+
+# payment mock -> billing webhook with the shared-secret HMAC signature (expect 200 paid)
+{
+  "event": {
+    "id": "evt_83018577b55b0019b5adef76",
+    "type": "payment_intent.succeeded",
+    "payment_intent": "pi_9910731fba28544e455deea5",
+    "amount": 37500
+  },
+  "signature_header": "t=1797004947,v1=cc5cf43629b4...",
+  "webhook_status": 200,
+  "webhook_response": {
+    "status": "paid",
+    "invoice_id": 22
+  }
+}
+
+# invoice after the webhook
+{"id":22,"booking_id":21,"amount":37500,"status":"paid","payment_id":"pi_9910731fba28544e455deea5","paid_at":"2026-12-11 16:02:27"}
+
+# ClickHouse: reporting/revenue.sql
+   ┌────────day─┬─payments─┬─revenue_eur─┐
+1. │ 2026-12-11 │        3 │        1030 │
+   └────────────┴──────────┴─────────────┘
+
+flow ok: booking 21 -> invoice 22 paid (37500 cents)

@@ -44,12 +44,12 @@ case "$phase" in
       echo; step_invoice
       echo; echo "# billing consumer log"
       svc_log billing-consumer "invoice created from booking.created" 1
-    } 2>&1 | tee "$P/logs/rabbit-flow.txt"
+    } >"$P/logs/rabbit-flow.txt" 2>&1; cat "$P/logs/rabbit-flow.txt"
     {
       step_webhook
       echo; echo "# billing log: refusal and payment"
       svc_log billing-fpm "webhook refused|invoice paid" 2
-    } 2>&1 | tee "$P/logs/webhook-signed.txt"
+    } >"$P/logs/webhook-signed.txt" 2>&1; cat "$P/logs/webhook-signed.txt"
     step_report 2>&1 | tee "$P/logs/report.txt"
     bash scripts/mcp-demo.sh 2>&1 | tee "$P/logs/mcp-session.txt"
     {
@@ -62,7 +62,7 @@ case "$phase" in
       svc_log marketplace-fpm '"unhandled exception"' 1 | jq -c '{message, channel, level_name, event_id: .context.event_id, exception: .context.exception.type}'
       echo; echo "# role check: partner token on /errors"
       curl -s "$API_URL/errors" -H "Authorization: Bearer $TOKEN"; echo
-    } 2>&1 | tee "$P/logs/error-sample.txt"
+    } >"$P/logs/error-sample.txt" 2>&1; cat "$P/logs/error-sample.txt"
     load_for_grafana "docker compose stop billing-consumer" "docker compose start billing-consumer"
     {
       echo "# Prometheus queries behind the Grafana panels"
@@ -71,7 +71,7 @@ case "$phase" in
                'sum by (status) (app_http_requests_total)' 'app_bookings_total' 'billing_invoices'; do
         echo "> $q"; curl -s "http://localhost:9090/api/v1/query" --data-urlencode "query=$q" | jq -c '[.data.result[] | {metric: .metric, value: .value[1]}]'
       done
-    } 2>&1 | tee "$P/logs/prometheus-queries.txt"
+    } >"$P/logs/prometheus-queries.txt" 2>&1; cat "$P/logs/prometheus-queries.txt"
     TEST_OUT="$P/tests" bash scripts/test-all.sh 2>&1 | tee "$P/logs/test-all.txt"
     for t in marketplace billing mcp; do echo "== $t"; grep -vE '^\s*$' "$P/tests/phpunit-$t.log"; echo; done >"$P/logs/phpunit.txt"
     cp "$P/tests/openapi-lint.log" "$P/logs/openapi-lint.txt"

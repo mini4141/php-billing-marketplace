@@ -51,14 +51,17 @@ services:
 
   rabbitmq:
     image: rabbitmq:4.1-management-alpine
+    hostname: rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
     volumes:
       - ./deploy/rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+      - rabbitmq-data:/var/lib/rabbitmq
     ports: ["15672:15672"]
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      # HTTP check, not rabbitmq-diagnostics: the CLI runs as root and can create a root-owned .erlang.cookie first
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:15692/metrics >/dev/null"]
       interval: 5s
       retries: 30
 
@@ -225,5 +228,6 @@ services:
     volumes: ["${TEST_OUT_ABS:-./.local/test-out}:/out"]
 
 volumes:
+  rabbitmq-data:
   mysql-data:
   clickhouse-data:

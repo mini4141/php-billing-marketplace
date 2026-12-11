@@ -1,0 +1,45 @@
+== marketplace
+ Container pbm-marketplace-test-run-0f33a69df75d Creating 
+ Container pbm-marketplace-test-run-0f33a69df75d Created 
+PHPUnit 12.5.48 by Sebastian Bergmann and contributors.
+Runtime:       PHP 8.3.31
+Configuration: /app/phpunit.dist.xml
+...                                                                 3 / 3 (100%)
+Time: 00:00.664, Memory: 34.50 MB
+Booking Flow (App\Tests\Integration\BookingFlow)
+ ✔ Availability is served from redis on the second call
+ ✔ Booking is stored and published to rabbit mq
+Pricing (App\Tests\Unit\Pricing)
+ ✔ Total is nightly price times nights
+OK (3 tests, 8 assertions)
+
+== billing
+ Container pbm-billing-test-run-96d687ddb983 Creating 
+ Container pbm-billing-test-run-96d687ddb983 Created 
+PHPUnit 11.5.58 by Sebastian Bergmann and contributors.
+Runtime:       PHP 8.3.31
+Configuration: /app/phpunit.xml.dist
+.Yii Migration Tool (based on Yii v2.0.55)
+No new migrations found. Your system is up-to-date.
+{"ts":"2026-12-11T16:02:21+00:00","level":"warning","service":"billing","category":"app\\payments","message":"webhook refused: bad signature"}
+{"ts":"2026-12-11T16:02:21+00:00","level":"info","service":"billing","category":"app\\payments","message":"invoice paid","invoice_id":21,"payment_id":"pi_it_2349114","amount":28000}
+.                                                                  2 / 2 (100%)
+Time: 00:00.305, Memory: 12.00 MB
+Invoice Flow (app\tests\integration\InvoiceFlow)
+ ✔ Booking event becomes a paid invoice and a click house row
+Webhook Signature (app\tests\unit\WebhookSignature)
+ ✔ Signed payload verifies and tampered payload is refused
+OK (2 tests, 10 assertions)
+
+== mcp
+ Container pbm-mcp-test-run-180515cc9d8c Creating 
+ Container pbm-mcp-test-run-180515cc9d8c Created 
+PHPUnit 11.5.58 by Sebastian Bergmann and contributors.
+Runtime:       PHP 8.3.31
+Configuration: /app/phpunit.xml.dist
+.                                                                   1 / 1 (100%)
+Time: 00:00.013, Memory: 8.00 MB
+Server (Mcp\Tests\Server)
+ ✔ Initialize and tools list
+OK (1 test, 3 assertions)
+

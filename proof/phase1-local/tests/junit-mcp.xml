@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="/app/phpunit.xml.dist" tests="1" assertions="3" errors="0" failures="0" skipped="0" time="0.005145">
+    <testsuite name="unit" tests="1" assertions="3" errors="0" failures="0" skipped="0" time="0.005145">
+      <testsuite name="Mcp\Tests\ServerTest" file="/app/tests/ServerTest.php" tests="1" assertions="3" errors="0" failures="0" skipped="0" time="0.005145">
+        <testcase name="testInitializeAndToolsList" file="/app/tests/ServerTest.php" line="11" class="Mcp\Tests\ServerTest" classname="Mcp.Tests.ServerTest" assertions="3" time="0.005145"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

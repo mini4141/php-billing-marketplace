@@ -1,0 +1,12 @@
+# GET /listings (token for user partner from Keycloak)
+{"id":1,"title":"Harbour loft with balcony","city":"Lisbon","price":12500}
+{"id":2,"title":"Old town studio","city":"Porto","price":8900}
+{"id":3,"title":"Garden cottage","city":"Sintra","price":14000}
+{"id":4,"title":"Beach apartment","city":"Faro","price":11000}
+{"id":5,"title":"Canal view flat","city":"Aveiro","price":9500}
+
+# GET /listings/2/availability twice: X-Cache header and body
+X-Cache: MISS
+{"listing_id":2,"booked":[{"from":"2027-03-09","to":"2027-03-11"}],"cache":"miss"}
+X-Cache: HIT
+{"listing_id":2,"booked":[{"from":"2027-03-09","to":"2027-03-11"}],"cache":"hit"}

@@ -1,0 +1,128 @@
+Creating cluster "pbm" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 17s 💚
+Set kubectl context to "kind-pbm"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-pbm
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+Image: "pbm/marketplace:dev" with ID "sha256:c4a7f86e6e0bd96237d078503d0d7b3a1da204f950ebbf64e79c46e5b267fbd4" not yet present on node "pbm-control-plane", loading...
+Image: "pbm/billing:dev" with ID "sha256:9e9776b20f3a63a4fa3a8e9ea3669193d008c21996f11dfef2bf7895f857f3c0" not yet present on node "pbm-control-plane", loading...
+Image: "pbm/mcp:dev" with ID "sha256:790d0c82918ddee808c109363d6c476b80148f3a40e485b9b742bd21aa861632" not yet present on node "pbm-control-plane", loading...
+Image: "pbm/payment-mock:dev" with ID "sha256:043a4d58a06bf08a14a7a08b1abee6f94fd49ddce7aa5f2c36de2b3be5253ddd" not yet present on node "pbm-control-plane", loading...
+Release "pbm" does not exist. Installing it now.
+NAME: pbm
+LAST DEPLOYED: Fri Dec 11 23:20:07 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NAME                                READY   STATUS    RESTARTS        AGE     IP            NODE                NOMINATED NODE   READINESS GATES
+billing-75b78766db-9ldjc            2/2     Running   0               4m11s   10.244.0.13   pbm-control-plane   <none>           <none>
+billing-consumer-6699899dc5-vnn5v   1/1     Running   3 (3m53s ago)   4m11s   10.244.0.7    pbm-control-plane   <none>           <none>
+clickhouse-bb565c8c6-7v72c          1/1     Running   0               4m11s   10.244.0.15   pbm-control-plane   <none>           <none>
+grafana-6dcbd96fd5-vqzgt            1/1     Running   0               4m11s   10.244.0.10   pbm-control-plane   <none>           <none>
+keycloak-685ddd7986-t4fb8           1/1     Running   0               4m11s   10.244.0.9    pbm-control-plane   <none>           <none>
+marketplace-645c89cfc-pc26v         2/2     Running   0               4m11s   10.244.0.16   pbm-control-plane   <none>           <none>
+mcp-6b7867b7cf-wvkhq                1/1     Running   0               4m11s   10.244.0.11   pbm-control-plane   <none>           <none>
+mysql-7dfd44d567-ctwb8              1/1     Running   0               4m11s   10.244.0.8    pbm-control-plane   <none>           <none>
+payment-mock-5555686585-txmw6       1/1     Running   0               4m11s   10.244.0.14   pbm-control-plane   <none>           <none>
+prometheus-5bfffccbcd-pg2cm         1/1     Running   0               4m12s   10.244.0.6    pbm-control-plane   <none>           <none>
+rabbitmq-7888995d97-v5cz5           1/1     Running   0               4m12s   10.244.0.5    pbm-control-plane   <none>           <none>
+redis-69b95f9888-x9hq6              1/1     Running   0               4m11s   10.244.0.12   pbm-control-plane   <none>           <none>
+
+--- full flow on kind (through port-forwards)
+# GET /listings (token for user partner from Keycloak)
+
+# GET /listings/2/availability twice: X-Cache header and body
+X-Cache: MISS
+{"listing_id":2,"booked":[],"cache":"miss"}
+X-Cache: HIT
+{"listing_id":2,"booked":[],"cache":"hit"}
+
+# POST /bookings (listing 1, 2027-06-15 to 2027-06-18)
+{
+  "id": 1,
+  "listing_id": 1,
+  "guest": "partner",
+  "from": "2027-06-15",
+  "to": "2027-06-18",
+  "amount": 37500,
+  "currency": "EUR",
+  "status": "confirmed",
+  "event_id": "ad382d13ca55bf00142990238f4b961e"
+}
+
+# billing: invoice for booking 1 (created by the RabbitMQ consumer)
+{
+  "id": 1,
+  "booking_id": 1,
+  "listing_id": 1,
+  "guest": "partner",
+  "amount": 37500,
+  "currency": "EUR",
+  "status": "open",
+  "payment_id": null,
+  "created_at": "2026-12-11 16:24:27",
+  "paid_at": null
+}
+
+# payment mock -> billing webhook with a WRONG signature (expect 400)
+{
+  "event": {
+    "id": "evt_78a24e2d0d43b53ff8b5c1a9",
+    "type": "payment_intent.succeeded",
+    "payment_intent": "pi_2c8048060de23374a2a9ce64",
+    "amount": 37500
+  },
+  "signature_header": "t=1797006268,v1=54bb99299088...",
+  "webhook_status": 400,
+  "webhook_response": {
+    "error": "invalid signature"
+  }
+}
+
+# payment mock -> billing webhook with the shared-secret HMAC signature (expect 200 paid)
+{
+  "event": {
+    "id": "evt_e8e65287fff03f31dee5b216",
+    "type": "payment_intent.succeeded",
+    "payment_intent": "pi_8e9309b799514bbb659d7334",
+    "amount": 37500
+  },
+  "signature_header": "t=1797006270,v1=6d49e4d62811...",
+  "webhook_status": 200,
+  "webhook_response": {
+    "status": "paid",
+    "invoice_id": 1
+  }
+}
+
+# invoice after the webhook
+{"id":1,"booking_id":1,"amount":37500,"status":"paid","payment_id":"pi_8e9309b799514bbb659d7334","paid_at":"2026-12-11 16:24:30"}
+
+# ClickHouse: reporting/revenue.sql
+   ┌────────day─┬─payments─┬─revenue_eur─┐
+1. │ 2026-12-11 │        1 │         375 │
+   └────────────┴──────────┴─────────────┘
+
+flow ok: booking 1 -> invoice 1 paid (37500 cents)
+--- MCP on kind
+> tools/call revenue_today {}
+{"content":[{"type":"text","text":"{\"day\":\"2026-12-11\",\"payments\":1,\"revenue_eur\":375,\"currency\":\"EUR\"}"}],"structuredContent":{"day":"2026-12-11","payments":1,"revenue_eur":375,"currency":"EUR"},"isError":false}
+mcp ok

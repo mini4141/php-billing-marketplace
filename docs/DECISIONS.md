@@ -16,3 +16,5 @@ One line each: date, decision, reason.
 - 2026-12-11 ClickHouse table uses ReplacingMergeTree on (day, payment_id), so a replayed webhook cannot double-count revenue.
 - 2026-12-11 Grafana is published on host port 3001 locally: port 3000 is already used on this PC.
 - 2026-12-11 Screenshots are rendered with headless Google Chrome through `playwright-core` (installed under gitignored `.local/pw`), as in earlier projects: reproducible, no browser download.
+- 2026-12-11 RabbitMQ health checks use the Prometheus plugin endpoint (`:15692/metrics`), not `rabbitmq-diagnostics`: the CLI runs as root and, if it runs before the broker starts, creates a root-owned `.erlang.cookie` the broker cannot read (seen once in Compose, every time on kind).
+- 2026-12-11 kind loads only this project's four images; the node pulls the pinned upstream images itself. `kind load` cannot import pulled multi-platform images from Docker 29's containerd image store.

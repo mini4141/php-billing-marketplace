@@ -1,0 +1,13 @@
+ Image pbm/billing:test Building 
+ Image pbm/mcp:test Building 
+ Image pbm/marketplace:test Building 
+ Image pbm/mcp:test Built 
+ Image pbm/marketplace:test Built 
+ Image pbm/billing:test Built 
+ok   phpunit-marketplace
+ok   phpunit-billing
+ok   phpunit-mcp
+ok   e2e-flow
+ok   mcp-smoke
+ok   openapi-lint
+ok   helm-lint

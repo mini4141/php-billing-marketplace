@@ -1,0 +1,37 @@
+# payment mock -> billing webhook with a WRONG signature (expect 400)
+{
+  "event": {
+    "id": "evt_529224c8a43bed0fa0698d16",
+    "type": "payment_intent.succeeded",
+    "payment_intent": "pi_8f2382ed530f5d7609c1abdd",
+    "amount": 37500
+  },
+  "signature_header": "t=1797004832,v1=43b93edaa7a9...",
+  "webhook_status": 400,
+  "webhook_response": {
+    "error": "invalid signature"
+  }
+}
+
+# payment mock -> billing webhook with the shared-secret HMAC signature (expect 200 paid)
+{
+  "event": {
+    "id": "evt_e1d195f9659079930ea72eef",
+    "type": "payment_intent.succeeded",
+    "payment_intent": "pi_ccfaeb32217a4757f9d72eb5",
+    "amount": 37500
+  },
+  "signature_header": "t=1797004832,v1=7baf57f1175c...",
+  "webhook_status": 200,
+  "webhook_response": {
+    "status": "paid",
+    "invoice_id": 4
+  }
+}
+
+# invoice after the webhook
+{"id":4,"booking_id":4,"amount":37500,"status":"paid","payment_id":"pi_ccfaeb32217a4757f9d72eb5","paid_at":"2026-12-11 16:00:32"}
+
+# billing log: refusal and payment
+{"ts":"2026-12-11T16:00:32+00:00","level":"warning","service":"billing","category":"app\\payments","message":"webhook refused: bad signature"}
+{"ts":"2026-12-11T16:00:32+00:00","level":"info","service":"billing","category":"app\\payments","message":"invoice paid","invoice_id":4,"payment_id":"pi_ccfaeb32217a4757f9d72eb5","amount":37500}

@@ -1,0 +1,55 @@
+# POST /debug/error as admin (deliberate failure)
+{"error":"internal error","event_id":"82d67e0f10df250946b976fc4e1263f9"}
+
+# GET /errors: the captured event (Sentry-style)
+{
+  "event_id": "82d67e0f10df250946b976fc4e1263f9",
+  "timestamp": "2026-12-11T16:00:37+00:00",
+  "level": "error",
+  "platform": "php",
+  "release": "dev",
+  "tags": {
+    "service": "marketplace-api"
+  },
+  "exception": {
+    "type": "RuntimeException",
+    "value": "deliberate failure from /debug/error",
+    "stacktrace": [
+      {
+        "function": "App\\Controller\\ErrorController->fail",
+        "file": "HttpKernel.php",
+        "line": 195
+      },
+      {
+        "function": "Symfony\\Component\\HttpKernel\\HttpKernel->handleRaw",
+        "file": "HttpKernel.php",
+        "line": 77
+      },
+      {
+        "function": "Symfony\\Component\\HttpKernel\\HttpKernel->handle",
+        "file": "Kernel.php",
+        "line": 216
+      },
+      {
+        "function": "Symfony\\Component\\HttpKernel\\Kernel->handle",
+        "file": "HttpKernelRunner.php",
+        "line": 34
+      },
+      {
+        "function": "Symfony\\Component\\Runtime\\Runner\\Symfony\\HttpKernelRunner->run",
+        "file": "autoload_runtime.php",
+        "line": 32
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "url": "/debug/error"
+  }
+}
+
+# the same event in the structured JSON log of marketplace-fpm
+{"message":"unhandled exception","channel":"sentry","level_name":"ERROR","event_id":"82d67e0f10df250946b976fc4e1263f9","exception":"RuntimeException"}
+
+# role check: partner token on /errors
+{"error":"admin role required"}
