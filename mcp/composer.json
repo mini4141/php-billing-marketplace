@@ -1,0 +1,10 @@
+{
+    "name": "php-billing-marketplace/mcp",
+    "description": "MCP tool server over HTTP (search_bookings, revenue_today)",
+    "type": "project",
+    "license": "MIT",
+    "require": { "php": ">=8.3" },
+    "require-dev": { "phpunit/phpunit": "^11.5" },
+    "autoload": { "psr-4": { "Mcp\\": "src/" } },
+    "config": { "platform": { "php": "8.3.14" }, "sort-packages": true }
+}

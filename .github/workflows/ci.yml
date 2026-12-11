@@ -1,0 +1,29 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: azure/setup-helm@v4
+      - name: Test layers (PHPUnit unit and integration, end-to-end flow, MCP smoke, OpenAPI lint, Helm lint)
+        run: bash scripts/test-all.sh
+        env:
+          TEST_OUT: test-reports
+      - name: Service logs on failure
+        if: failure()
+        run: docker compose logs --tail 80
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: test-reports
+      - name: Stop the stack
+        if: always()
+        run: bash scripts/dev-down.sh

@@ -1,0 +1,19 @@
+# Structured JSON logs to stderr in every environment (php-fpm forwards worker output to the container log).
+monolog:
+    channels: [deprecation, booking, sentry]
+    handlers:
+        main:
+            type: stream
+            path: php://stderr
+            level: info
+            formatter: monolog.formatter.json
+            channels: ["!event", "!deprecation", "!doctrine", "!request"]
+
+when@test:
+    monolog:
+        handlers:
+            main:
+                type: stream
+                path: php://stderr
+                level: error
+                formatter: monolog.formatter.json

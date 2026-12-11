@@ -1,0 +1,18 @@
+# Decisions
+
+One line each: date, decision, reason.
+
+- 2026-12-11 Composer runs in the `composer:2` container (cache under gitignored `.local/`); no PHP toolchain installed on the host. Lockfiles target PHP 8.3 (`config.platform.php`), images use `php:8.3-*-alpine3.22`.
+- 2026-12-11 Symfony 7.4 (LTS) with Doctrine DBAL only (no ORM): two tables, plain SQL migrations in `marketplace/migrations` applied by `app:db:init`. Yii2 uses its own migration tool.
+- 2026-12-11 Library versions resolved by Composer's advisory check: predis 3.x and firebase/php-jwt 7.x (older majors are blocked by security advisories).
+- 2026-12-11 Yii2 billing is installed without bower assets (`replace` in composer.json): it renders plain HTML tables and JSON, no jQuery widgets, so asset-packagist is not needed. GridView was not used for the same reason.
+- 2026-12-11 php-fpm behind nginx for both apps; nginx (official image, env template) needs no copy of the code because it always targets the front controller. In Kubernetes nginx and fpm share a pod.
+- 2026-12-11 Request counters for `/metrics` live in Redis: PHP-FPM workers share no memory, and a Prometheus client library would need APCu or Redis anyway.
+- 2026-12-11 "Sentry-style" error tracking without a Sentry account: unhandled exceptions become events (id, exception, top frames, request, tags) in the JSON log and a Redis list behind the admin-only `GET /errors`. No paid third-party API (CLAUDE.md section 9).
+- 2026-12-11 The MCP server implements the Streamable HTTP transport (protocol 2025-06-18) with JSON responses only (no SSE) in plain PHP: two tools need no SDK. `search_bookings` calls the marketplace API with a Keycloak client-credentials token; `revenue_today` queries ClickHouse.
+- 2026-12-11 Keycloak runs `start-dev` with realm import; secrets in the realm file are `${ENV}` placeholders filled from `.env` (local) or Key Vault (cloud). `sslRequired: none` because the cloud showcase uses plain HTTP on load balancer IPs. In the chart Keycloak's hostname is dynamic; the API only checks that the issuer ends in `/realms/marketplace` and the RS256 signature against the realm JWKS.
+- 2026-12-11 Billing pages (invoice list) are not behind Keycloak: SPECS asks Keycloak to protect the API; partner onboarding screens are out of scope.
+- 2026-12-11 Both apps share one MySQL server with two databases (`marketplace`, `billing`) and one app user; they share messages, never tables.
+- 2026-12-11 ClickHouse table uses ReplacingMergeTree on (day, payment_id), so a replayed webhook cannot double-count revenue.
+- 2026-12-11 Grafana is published on host port 3001 locally: port 3000 is already used on this PC.
+- 2026-12-11 Screenshots are rendered with headless Google Chrome through `playwright-core` (installed under gitignored `.local/pw`), as in earlier projects: reproducible, no browser download.

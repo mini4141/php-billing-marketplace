@@ -1,0 +1,81 @@
+{{- range $app := list "marketplace" "billing" }}
+{{- $root := $ }}
+{{- $isM := eq $app "marketplace" }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $app }}
+  labels: { app: {{ $app }} }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: {{ $app }} } }
+  template:
+    metadata:
+      labels: { app: {{ $app }} }
+      annotations: { checksum/files: {{ $.Files.Get "files/default.conf.template" | sha256sum | trunc 12 }} }
+    spec:
+      {{- include "pbm.pullSecrets" $root | nindent 6 }}
+      initContainers:
+        # schema first: Symfony applies migrations/*.sql and seeds listings; Yii2 runs its migrations
+        - name: migrate
+          image: {{ include "pbm.image" (dict "root" $root "name" $app) }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          command: {{ if $isM }}["php", "bin/console", "app:db:init", "--seed"]{{ else }}["php", "yii", "migrate/up"]{{ end }}
+          env:
+            {{- include "pbm.phpEnv" $root | nindent 12 }}
+            - { name: DB_NAME, value: {{ $app }} }
+      containers:
+        - name: fpm
+          image: {{ include "pbm.image" (dict "root" $root "name" $app) }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          env:
+            {{- include "pbm.phpEnv" $root | nindent 12 }}
+            - { name: DB_NAME, value: {{ $app }} }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 384Mi }
+        - name: nginx
+          image: {{ $.Values.upstream.nginx }}
+          env:
+            - { name: SERVICE_NAME, value: {{ $app }} }
+            - { name: FPM_HOST, value: "127.0.0.1" }
+            - { name: FRONT_CONTROLLER, value: {{ if $isM }}/app/public/index.php{{ else }}/app/web/index.php{{ end }} }
+            - { name: DOCUMENT_ROOT, value: {{ if $isM }}/app/public{{ else }}/app/web{{ end }} }
+          ports: [{ containerPort: 80 }]
+          volumeMounts:
+            - { name: files, mountPath: /etc/nginx/templates/default.conf.template, subPath: default.conf.template }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 80 }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 20m, memory: 16Mi }
+            limits: { memory: 64Mi }
+      volumes:
+        - { name: files, configMap: { name: pbm-files } }
+---
+{{ include "pbm.service" (dict "root" $root "name" $app "port" 80 "public" true) }}
+---
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing-consumer
+  labels: { app: billing-consumer }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: billing-consumer } }
+  template:
+    metadata: { labels: { app: billing-consumer } }
+    spec:
+      {{- include "pbm.pullSecrets" . | nindent 6 }}
+      containers:
+        - name: consumer
+          image: {{ include "pbm.image" (dict "root" . "name" "billing") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["php", "yii", "booking/consume"]
+          env:
+            {{- include "pbm.phpEnv" . | nindent 12 }}
+            - { name: DB_NAME, value: billing }
+          resources:
+            requests: { cpu: 20m, memory: 48Mi }
+            limits: { memory: 192Mi }

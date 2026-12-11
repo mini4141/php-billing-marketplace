@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-mock
+  labels: { app: payment-mock }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: payment-mock } }
+  template:
+    metadata: { labels: { app: payment-mock } }
+    spec:
+      {{- include "pbm.pullSecrets" . | nindent 6 }}
+      containers:
+        - name: payment-mock
+          image: {{ include "pbm.image" (dict "root" . "name" "payment-mock") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            {{- include "pbm.secretEnv" (dict "root" . "key" "WEBHOOK_SECRET") | nindent 12 }}
+            - { name: BILLING_WEBHOOK_URL, value: http://billing/webhook/payment }
+          ports: [{ containerPort: 8070 }]
+          readinessProbe: { httpGet: { path: /healthz, port: 8070 }, periodSeconds: 5 }
+          resources: { requests: { cpu: 10m, memory: 24Mi }, limits: { memory: 96Mi } }
+---
+{{ include "pbm.service" (dict "root" . "name" "payment-mock" "port" 8070 "public" false) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp
+  labels: { app: mcp }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: mcp } }
+  template:
+    metadata: { labels: { app: mcp } }
+    spec:
+      {{- include "pbm.pullSecrets" . | nindent 6 }}
+      containers:
+        - name: mcp
+          image: {{ include "pbm.image" (dict "root" . "name" "mcp") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            {{- range list "MCP_CLIENT_SECRET" "CLICKHOUSE_USER" "CLICKHOUSE_PASSWORD" }}
+            {{- include "pbm.secretEnv" (dict "root" $ "key" .) | nindent 12 }}
+            {{- end }}
+            - { name: MCP_CLIENT_ID, value: mcp-server }
+            - { name: KEYCLOAK_INTERNAL_URL, value: "http://keycloak:8080/realms/marketplace" }
+            - { name: MARKETPLACE_URL, value: http://marketplace }
+            - { name: CLICKHOUSE_URL, value: "http://clickhouse:8123" }
+          ports: [{ containerPort: 8090 }]
+          readinessProbe: { httpGet: { path: /healthz, port: 8090 }, periodSeconds: 5 }
+          resources: { requests: { cpu: 10m, memory: 32Mi }, limits: { memory: 128Mi } }
+---
+{{ include "pbm.service" (dict "root" . "name" "mcp" "port" 8090 "public" true) }}

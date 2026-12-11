@@ -1,0 +1,52 @@
+# Images built from this repo. kind: pbm/<app>:dev loaded into the node. AKS: <acr>/pbm/<app>:<tag>.
+image:
+  registry: pbm
+  tag: dev
+  pullPolicy: IfNotPresent
+imagePullSecret: ""
+
+# ClusterIP on kind (port-forward); LoadBalancer on AKS for the API, billing, Keycloak, MCP and Grafana.
+publicServiceType: ClusterIP
+
+# Secret with every credential. Empty: the chart creates "pbm-secrets" from secrets.values (local dev values only).
+# AKS: scripts/deploy.sh creates the secret from Key Vault and sets existingSecret.
+secrets:
+  existingSecret: ""
+  values:
+    DB_HOST: mysql
+    DB_USER: app
+    DB_PASSWORD: app-local-dev
+    DB_SSL: "false"
+    MYSQL_ROOT_PASSWORD: root-local-dev
+    REDIS_URL: tcp://redis:6379
+    RABBITMQ_USER: pbm
+    RABBITMQ_PASSWORD: rabbit-local-dev
+    CLICKHOUSE_USER: report
+    CLICKHOUSE_PASSWORD: report-local-dev
+    WEBHOOK_SECRET: whsec_local_dev_only
+    APP_SECRET: symfony-local-dev-secret
+    KEYCLOAK_ADMIN_PASSWORD: kc-admin-local-dev
+    MCP_CLIENT_SECRET: mcp-local-dev-secret
+    DEMO_PARTNER_PASSWORD: partner-local-dev
+    DEMO_ADMIN_PASSWORD: admin-local-dev
+    GRAFANA_ADMIN_PASSWORD: grafana-local-dev
+
+# In-cluster stand-ins (kind). Disabled on AKS, where Azure Database for MySQL and Azure Cache for Redis are used.
+mysql:
+  enabled: true
+redis:
+  enabled: true
+
+keycloak:
+  # Browser-facing base URL of Keycloak (login redirects). deploy.sh sets the AKS load balancer address.
+  publicUrl: http://localhost:8080
+
+upstream:
+  nginx: nginx:1.27-alpine
+  mysql: mysql:8.4
+  redis: redis:7.4-alpine
+  rabbitmq: rabbitmq:4.1-management-alpine
+  clickhouse: clickhouse/clickhouse-server:25.8
+  keycloak: quay.io/keycloak/keycloak:26.4
+  prometheus: prom/prometheus:v3.5.0
+  grafana: grafana/grafana:12.1.0

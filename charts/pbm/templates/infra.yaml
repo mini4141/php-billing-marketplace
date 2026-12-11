@@ -1,0 +1,172 @@
+# Message broker, analytics store and identity provider run as single small pods (state is ephemeral by design).
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: rabbitmq, labels: { app: rabbitmq } }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: rabbitmq } }
+  template:
+    metadata: { labels: { app: rabbitmq } }
+    spec:
+      containers:
+        - name: rabbitmq
+          image: {{ .Values.upstream.rabbitmq }}
+          env:
+            - name: RABBITMQ_DEFAULT_USER
+              valueFrom: { secretKeyRef: { name: {{ include "pbm.secretName" . }}, key: RABBITMQ_USER } }
+            - name: RABBITMQ_DEFAULT_PASS
+              valueFrom: { secretKeyRef: { name: {{ include "pbm.secretName" . }}, key: RABBITMQ_PASSWORD } }
+          ports: [{ containerPort: 5672 }, { containerPort: 15672 }, { containerPort: 15692 }]
+          volumeMounts:
+            - { name: files, mountPath: /etc/rabbitmq/enabled_plugins, subPath: enabled_plugins }
+          readinessProbe:
+            exec: { command: ["rabbitmq-diagnostics", "-q", "ping"] }
+            periodSeconds: 10
+            timeoutSeconds: 8
+          resources: { requests: { cpu: 50m, memory: 192Mi }, limits: { memory: 512Mi } }
+      volumes:
+        - { name: files, configMap: { name: pbm-files } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: rabbitmq, labels: { app: rabbitmq } }
+spec:
+  selector: { app: rabbitmq }
+  ports:
+    - { name: amqp, port: 5672 }
+    - { name: management, port: 15672 }
+    - { name: prometheus, port: 15692 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: clickhouse, labels: { app: clickhouse } }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: clickhouse } }
+  template:
+    metadata: { labels: { app: clickhouse } }
+    spec:
+      containers:
+        - name: clickhouse
+          image: {{ .Values.upstream.clickhouse }}
+          env:
+            - name: CLICKHOUSE_USER
+              valueFrom: { secretKeyRef: { name: {{ include "pbm.secretName" . }}, key: CLICKHOUSE_USER } }
+            - name: CLICKHOUSE_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ include "pbm.secretName" . }}, key: CLICKHOUSE_PASSWORD } }
+            - { name: CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT, value: "0" }
+          ports: [{ containerPort: 8123 }]
+          volumeMounts:
+            - { name: files, mountPath: /docker-entrypoint-initdb.d/01-schema.sql, subPath: 01-schema.sql }
+          readinessProbe: { httpGet: { path: /ping, port: 8123 }, periodSeconds: 5 }
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 1536Mi } }
+      volumes:
+        - { name: files, configMap: { name: pbm-files } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: clickhouse, labels: { app: clickhouse } }
+spec:
+  selector: { app: clickhouse }
+  ports: [{ name: http, port: 8123 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: keycloak, labels: { app: keycloak } }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: keycloak } }
+  template:
+    metadata: { labels: { app: keycloak } }
+    spec:
+      containers:
+        - name: keycloak
+          image: {{ .Values.upstream.keycloak }}
+          args: ["start-dev", "--import-realm"]
+          env:
+            - { name: KC_BOOTSTRAP_ADMIN_USERNAME, value: kcadmin }
+            {{- range list "KEYCLOAK_ADMIN_PASSWORD" "MCP_CLIENT_SECRET" "DEMO_PARTNER_PASSWORD" "DEMO_ADMIN_PASSWORD" }}
+            {{- include "pbm.secretEnv" (dict "root" $ "key" .) | nindent 12 }}
+            {{- end }}
+            - { name: KC_BOOTSTRAP_ADMIN_PASSWORD, value: "$(KEYCLOAK_ADMIN_PASSWORD)" }
+            - { name: KC_HEALTH_ENABLED, value: "true" }
+            - { name: KC_LOG_CONSOLE_OUTPUT, value: json }
+            - { name: JAVA_OPTS_KC_HEAP, value: "-XX:MaxRAMPercentage=70" }
+          ports: [{ containerPort: 8080 }, { containerPort: 9000 }]
+          volumeMounts:
+            - { name: files, mountPath: /opt/keycloak/data/import/marketplace-realm.json, subPath: marketplace-realm.json }
+          readinessProbe:
+            httpGet: { path: /health/ready, port: 9000 }
+            periodSeconds: 10
+            failureThreshold: 30
+          resources: { requests: { cpu: 100m, memory: 512Mi }, limits: { memory: 1Gi } }
+      volumes:
+        - { name: files, configMap: { name: pbm-files } }
+---
+{{ include "pbm.service" (dict "root" . "name" "keycloak" "port" 8080 "public" true) }}
+{{- if .Values.mysql.enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: mysql, labels: { app: mysql } }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: mysql } }
+  template:
+    metadata: { labels: { app: mysql } }
+    spec:
+      containers:
+        - name: mysql
+          image: {{ .Values.upstream.mysql }}
+          env:
+            {{- range list "MYSQL_ROOT_PASSWORD" "DB_USER" "DB_PASSWORD" }}
+            {{- include "pbm.secretEnv" (dict "root" $ "key" .) | nindent 12 }}
+            {{- end }}
+            - { name: MYSQL_USER, value: "$(DB_USER)" }
+            - { name: MYSQL_PASSWORD, value: "$(DB_PASSWORD)" }
+          ports: [{ containerPort: 3306 }]
+          volumeMounts:
+            - { name: files, mountPath: /docker-entrypoint-initdb.d/init.sql, subPath: init.sql }
+          readinessProbe:
+            exec: { command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -uroot -p$MYSQL_ROOT_PASSWORD --silent"] }
+            periodSeconds: 5
+          resources: { requests: { cpu: 100m, memory: 384Mi }, limits: { memory: 1Gi } }
+      volumes:
+        - { name: files, configMap: { name: pbm-files } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mysql, labels: { app: mysql } }
+spec:
+  selector: { app: mysql }
+  ports: [{ name: mysql, port: 3306 }]
+{{- end }}
+{{- if .Values.redis.enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: redis, labels: { app: redis } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: redis } }
+  template:
+    metadata: { labels: { app: redis } }
+    spec:
+      containers:
+        - name: redis
+          image: {{ .Values.upstream.redis }}
+          ports: [{ containerPort: 6379 }]
+          readinessProbe: { exec: { command: ["redis-cli", "ping"] }, periodSeconds: 5 }
+          resources: { requests: { cpu: 20m, memory: 32Mi }, limits: { memory: 128Mi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: redis, labels: { app: redis } }
+spec:
+  selector: { app: redis }
+  ports: [{ name: redis, port: 6379 }]
+{{- end }}

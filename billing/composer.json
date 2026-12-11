@@ -1,0 +1,28 @@
+{
+    "name": "php-billing-marketplace/billing",
+    "description": "Yii2 billing app: invoices partners from booking events and records payment webhooks",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.3",
+        "yiisoft/yii2": "~2.0.51",
+        "php-amqplib/php-amqplib": "^3.7"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "replace": {
+        "bower-asset/jquery": "*",
+        "bower-asset/inputmask": "*",
+        "bower-asset/punycode": "*",
+        "bower-asset/yii2-pjax": "*"
+    },
+    "autoload": {
+        "psr-4": { "app\\": "" }
+    },
+    "config": {
+        "platform": { "php": "8.3.14" },
+        "allow-plugins": { "yiisoft/yii2-composer": true },
+        "sort-packages": true
+    }
+}

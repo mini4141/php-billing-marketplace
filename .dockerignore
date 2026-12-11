@@ -1,0 +1,12 @@
+.git
+.local
+proof
+docs
+infra
+charts
+**/vendor
+**/var
+**/runtime
+**/.phpunit.cache
+**/node_modules
+.env

@@ -1,0 +1,11 @@
+#!/usr/bin/env php
+<?php
+/** Console entry point: migrations (php yii migrate) and the booking consumer (php yii booking/consume). */
+defined('YII_DEBUG') or define('YII_DEBUG', false);
+defined('YII_ENV') or define('YII_ENV', getenv('YII_ENV') ?: 'prod');
+
+require __DIR__ . '/vendor/autoload.php';
+require __DIR__ . '/vendor/yiisoft/yii2/Yii.php';
+
+$application = new yii\console\Application(require __DIR__ . '/config/console.php');
+exit($application->run());

@@ -1,0 +1,23 @@
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            string $databaseHost: '%env(DB_HOST)%'
+            string $databasePort: '%env(DB_PORT)%'
+            string $databaseUser: '%env(DB_USER)%'
+            string $databasePassword: '%env(DB_PASSWORD)%'
+            string $databaseName: '%env(DB_NAME)%'
+            bool $databaseSsl: '%env(bool:DB_SSL)%'
+            string $redisUrl: '%env(REDIS_URL)%'
+            string $rabbitmqUrl: '%env(RABBITMQ_URL)%'
+            string $jwksUrl: '%env(KEYCLOAK_JWKS_URL)%'
+            string $keycloakPublicUrl: '%env(KEYCLOAK_PUBLIC_URL)%'
+            string $keycloakInternalUrl: '%env(KEYCLOAK_INTERNAL_URL)%'
+            string $oidcClientId: '%env(OIDC_CLIENT_ID)%'
+
+    App\:
+        resource: '../src/'
+        exclude: '../src/Kernel.php'

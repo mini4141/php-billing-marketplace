@@ -1,0 +1,60 @@
+{
+  "realm": "marketplace",
+  "enabled": true,
+  "sslRequired": "none",
+  "accessTokenLifespan": 900,
+  "roles": {
+    "realm": [
+      { "name": "partner", "description": "Lists properties and sees their bookings" },
+      { "name": "admin", "description": "Marketplace operator" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "marketplace-web",
+      "name": "Marketplace web (public client)",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["*"],
+      "webOrigins": ["*"]
+    },
+    {
+      "clientId": "mcp-server",
+      "name": "MCP tool server (service account)",
+      "publicClient": false,
+      "secret": "${MCP_CLIENT_SECRET}",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    }
+  ],
+  "users": [
+    {
+      "username": "partner",
+      "enabled": true,
+      "email": "partner@example.test",
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Partner",
+      "credentials": [{ "type": "password", "value": "${DEMO_PARTNER_PASSWORD}", "temporary": false }],
+      "realmRoles": ["default-roles-marketplace", "partner"]
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "email": "admin@example.test",
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Admin",
+      "credentials": [{ "type": "password", "value": "${DEMO_ADMIN_PASSWORD}", "temporary": false }],
+      "realmRoles": ["default-roles-marketplace", "partner", "admin"]
+    },
+    {
+      "username": "service-account-mcp-server",
+      "enabled": true,
+      "serviceAccountClientId": "mcp-server",
+      "realmRoles": ["default-roles-marketplace"]
+    }
+  ]
+}

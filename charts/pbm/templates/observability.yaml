@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: prometheus, labels: { app: prometheus } }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: prometheus } }
+  template:
+    metadata: { labels: { app: prometheus } }
+    spec:
+      containers:
+        - name: prometheus
+          image: {{ .Values.upstream.prometheus }}
+          args: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=1d"]
+          ports: [{ containerPort: 9090 }]
+          volumeMounts:
+            - { name: files, mountPath: /etc/prometheus/prometheus.yml, subPath: prometheus.yml }
+          readinessProbe: { httpGet: { path: /-/ready, port: 9090 }, periodSeconds: 5 }
+          resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { memory: 512Mi } }
+      volumes:
+        - { name: files, configMap: { name: pbm-files } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: prometheus, labels: { app: prometheus } }
+spec:
+  selector: { app: prometheus }
+  ports: [{ name: http, port: 9090 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: grafana, labels: { app: grafana } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: grafana } }
+  template:
+    metadata: { labels: { app: grafana } }
+    spec:
+      containers:
+        - name: grafana
+          image: {{ .Values.upstream.grafana }}
+          env:
+            {{- include "pbm.secretEnv" (dict "root" . "key" "GRAFANA_ADMIN_PASSWORD") | nindent 12 }}
+            - { name: GF_SECURITY_ADMIN_PASSWORD, value: "$(GRAFANA_ADMIN_PASSWORD)" }
+            - { name: GF_AUTH_ANONYMOUS_ENABLED, value: "true" }
+            - { name: GF_AUTH_ANONYMOUS_ORG_ROLE, value: Viewer }
+            - { name: GF_LOG_CONSOLE_FORMAT, value: json }
+            - { name: GF_NEWS_NEWS_FEED_ENABLED, value: "false" }
+          ports: [{ containerPort: 3000 }]
+          volumeMounts:
+            - { name: grafana, mountPath: /etc/grafana/provisioning/datasources/datasource.yml, subPath: datasource.yml }
+            - { name: grafana, mountPath: /etc/grafana/provisioning/dashboards/dashboards.yml, subPath: dashboards.yml }
+            - { name: grafana, mountPath: /var/lib/grafana/dashboards/marketplace.json, subPath: marketplace.json }
+          readinessProbe: { httpGet: { path: /api/health, port: 3000 }, periodSeconds: 5 }
+          resources: { requests: { cpu: 50m, memory: 96Mi }, limits: { memory: 384Mi } }
+      volumes:
+        - { name: grafana, configMap: { name: pbm-grafana } }
+---
+{{ include "pbm.service" (dict "root" . "name" "grafana" "port" 80 "targetPort" 3000 "public" true) }}

@@ -1,0 +1,22 @@
+# nginx in front of php-fpm. FPM_HOST is the fpm container (compose) or 127.0.0.1 (same Kubernetes pod);
+# FRONT_CONTROLLER is the app's index.php inside the fpm container, so nginx needs no copy of the code.
+log_format json escape=json '{"ts":"$time_iso8601","service":"${SERVICE_NAME}-nginx","method":"$request_method","path":"$uri",'
+                            '"status":$status,"duration_s":$request_time,"bytes":$body_bytes_sent,"remote":"$remote_addr"}';
+
+server {
+    listen 80;
+    access_log /dev/stdout json;
+    client_max_body_size 1m;
+
+    location = /favicon.ico { return 204; access_log off; }
+
+    location / {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME ${FRONT_CONTROLLER};
+        fastcgi_param SCRIPT_NAME /index.php;
+        fastcgi_param DOCUMENT_ROOT ${DOCUMENT_ROOT};
+        fastcgi_param HTTP_PROXY "";
+        fastcgi_pass ${FPM_HOST}:9000;
+        fastcgi_read_timeout 30s;
+    }
+}

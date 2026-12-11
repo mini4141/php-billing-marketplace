@@ -1,0 +1,226 @@
+openapi: 3.1.0
+info:
+  title: Marketplace API
+  version: 0.1.0
+  description: Rental marketplace API (Symfony). Listings with Redis-cached availability, bookings published to RabbitMQ as booking.created. Protected by Keycloak (OAuth 2.0 bearer tokens).
+  contact:
+    name: php-billing-marketplace
+    url: https://github.com/mini4141/php-billing-marketplace
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:8000
+    description: Local Docker Compose stack
+tags:
+  - name: listings
+    description: Listings and availability
+  - name: bookings
+    description: Bookings and their search
+  - name: operations
+    description: Health, metrics and error tracking
+security:
+  - keycloak: []
+paths:
+  /listings:
+    get:
+      operationId: listListings
+      tags: [listings]
+      summary: List listings
+      description: All listings with their nightly price in cents.
+      responses:
+        "200":
+          description: Listings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Listing" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /listings/{id}/availability:
+    get:
+      operationId: getAvailability
+      tags: [listings]
+      summary: Booked ranges of a listing
+      description: Served from Redis when cached (X-Cache HIT), otherwise read from MySQL and cached for five minutes (X-Cache MISS).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Availability
+          headers:
+            X-Cache:
+              description: HIT or MISS
+              schema: { type: string, enum: [HIT, MISS] }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Availability" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/Error" }
+  /bookings:
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a booking
+      description: Stores the booking in MySQL and publishes booking.created to the RabbitMQ exchange "bookings". Billing invoices it asynchronously.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookingRequest" }
+      responses:
+        "201":
+          description: Booking stored and published
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/Error" }
+    get:
+      operationId: searchBookings
+      tags: [bookings]
+      summary: Search bookings
+      description: Up to 20 bookings, newest first, filtered by part of the guest name and/or the listing city.
+      parameters:
+        - { name: guest, in: query, required: false, schema: { type: string } }
+        - { name: city, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: Bookings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/BookingRow" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /errors:
+    get:
+      operationId: recentErrors
+      tags: [operations]
+      summary: Recent error events
+      description: The last captured error events (Sentry-style). Needs the admin role.
+      responses:
+        "200":
+          description: Error events
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { type: object } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Error" }
+  /healthz:
+    get:
+      operationId: health
+      tags: [operations]
+      summary: Health check
+      description: Liveness of the API process.
+      security: []
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string }
+                  service: { type: string }
+  /metrics:
+    get:
+      operationId: metrics
+      tags: [operations]
+      summary: Prometheus metrics
+      description: Request counters by route and status, and the number of stored bookings.
+      security: []
+      responses:
+        "200":
+          description: Prometheus text format
+          content:
+            text/plain:
+              schema: { type: string }
+components:
+  securitySchemes:
+    keycloak:
+      type: oauth2
+      description: Keycloak realm "marketplace"
+      flows:
+        authorizationCode:
+          authorizationUrl: http://localhost:8080/realms/marketplace/protocol/openid-connect/auth
+          tokenUrl: http://localhost:8080/realms/marketplace/protocol/openid-connect/token
+          scopes: {}
+  responses:
+    Unauthorized:
+      description: Missing or invalid bearer token
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        event_id: { type: string }
+    Listing:
+      type: object
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        city: { type: string }
+        price: { type: integer, description: Nightly price in cents }
+    Availability:
+      type: object
+      properties:
+        listing_id: { type: integer }
+        booked:
+          type: array
+          items:
+            type: object
+            properties:
+              from: { type: string, format: date }
+              to: { type: string, format: date }
+        cache: { type: string, enum: [hit, miss] }
+    BookingRequest:
+      type: object
+      required: [listing_id, from, to]
+      properties:
+        listing_id: { type: integer }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        guest: { type: string, description: Defaults to the token's user name }
+    Booking:
+      type: object
+      properties:
+        id: { type: integer }
+        listing_id: { type: integer }
+        guest: { type: string }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        amount: { type: integer, description: Total in cents }
+        currency: { type: string }
+        status: { type: string }
+        event_id: { type: string }
+    BookingRow:
+      type: object
+      properties:
+        id: { type: integer }
+        listing_id: { type: integer }
+        title: { type: string }
+        city: { type: string }
+        guest: { type: string }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        amount: { type: integer }
+        status: { type: string }
