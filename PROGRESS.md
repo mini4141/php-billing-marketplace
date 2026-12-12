@@ -48,3 +48,6 @@ Started: 2026-12-11. Cloud window start: 2026-12-11T16:28:09Z (deploy.sh start; 
 ## Phase 4: Write-up
 - [x] `docs/PORTFOLIO.md`, README final
 - Cloud window: 16:28:09Z to 17:23:32Z (about 55 min). Estimated cost under 1 USD.
+
+## Disk check
+- After cleanup and WSL disk compaction: 41.6 GB free vs baseline 43.3 GB (within 2 GB). Passed.
